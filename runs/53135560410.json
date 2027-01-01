@@ -5,10 +5,10 @@
   "status": "in_progress",
   "init_arg": "",
   "rish_transport": "http_ipv4 (HTTP (Port 80 / IPv4 直結) で接続成功 (0.52秒))",
-  "current_index": 0,
+  "current_index": 1,
   "total_scripts": 1,
-  "current_script": "",
-  "current_message": "クラウド環境準備完了・解析を開始します...",
+  "current_script": "MSM_Dynamic_Tropopause_PVU2.0_forecast.py",
+  "current_message": "[1/1] MSM_Dynamic_Tropopause_PVU2.0_forecast.py: GRIB2取得・初期化中...",
   "done_frames": 0,
   "total_frames": 0,
   "results": []
