@@ -11,5 +11,21 @@
   "current_message": "[1/1] MSM_Snowfall_JPCZ_KinkiChubu_forecast: Googleドライブへ保存中 (MP4 + 14枚のPNG)...",
   "done_frames": 14,
   "total_frames": 14,
-  "results": []
+  "results": [
+    {
+      "script": "MSM_Snowfall_JPCZ_KinkiChubu_forecast.py",
+      "model": "MSM",
+      "success": true,
+      "skipped": false,
+      "base_time_str": "20270101060000",
+      "elapsed_sec": 144.8,
+      "frame_count": 14,
+      "has_mp4": true,
+      "drive_run_folder_url": "https://drive.google.com/drive/folders/1GxLy5RWsG548lkS73F_Uit_DDsSrJkLK",
+      "drive_script_folder_url": "https://drive.google.com/drive/folders/1sunh0dLmhDXLg14iBISC_z-3JqWShYiq",
+      "drive_mp4_url": "https://drive.google.com/file/d/1PePKNg4YTDD4xnnvNTXuROekbb5AkqFt/view?usp=drivesdk",
+      "drive_frames_url": "https://drive.google.com/drive/folders/1_AYt7bvNMUr52aozaoowfuNK9I6yWWAS",
+      "error": ""
+    }
+  ]
 }
