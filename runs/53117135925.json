@@ -1,13 +1,13 @@
 {
   "run_id": "53117135925",
   "started_at": "2027-01-01T09:08:51Z",
-  "finished_at": null,
-  "status": "in_progress",
+  "finished_at": "2027-01-01T09:50:47Z",
+  "status": "failed",
   "init_arg": "",
   "current_index": 1,
   "total_scripts": 1,
   "current_script": "MSM_Snowfall_JPCZ_KinkiChubu_forecast.py",
-  "current_message": "[1/1] MSM_Snowfall_JPCZ_KinkiChubu_forecast.py: GRIB2取得・初期化中...",
+  "current_message": "完了 (0/1 成功, 2516.0秒)",
   "done_frames": 0,
   "total_frames": 0,
   "results": [
@@ -26,5 +26,9 @@
       "drive_frames_url": null,
       "error": "Error getting GRIB URL: HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Max retries exceeded with url: /arch/jmadata/data/gpv/original/ (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Read timed out. (read timeout=45)\"))"
     }
-  ]
+  ],
+  "succeeded_scripts": 0,
+  "elapsed_sec": 2516.0,
+  "detected_base_times": [],
+  "drive_run_folder_urls": []
 }
