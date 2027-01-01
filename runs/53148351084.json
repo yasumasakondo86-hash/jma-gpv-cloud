@@ -1,14 +1,14 @@
 {
   "run_id": "53148351084",
   "started_at": "2027-01-01T13:59:05Z",
-  "finished_at": null,
-  "status": "in_progress",
+  "finished_at": "2027-01-01T14:01:09Z",
+  "status": "success",
   "init_arg": "",
   "rish_transport": "http_ipv4 (HTTP (Port 80 / IPv4 直結) で接続成功 (0.34秒))",
   "current_index": 1,
   "total_scripts": 1,
   "current_script": "MSM_Snowfall_JPCZ_KinkiChubu_forecast.py",
-  "current_message": "[1/1] MSM_Snowfall_JPCZ_KinkiChubu_forecast: Googleドライブへ保存中 (MP4 + 14枚のPNG)...",
+  "current_message": "完了 (1/1 成功, 124.5秒)",
   "done_frames": 14,
   "total_frames": 14,
   "results": [
@@ -27,5 +27,13 @@
       "drive_frames_url": "https://drive.google.com/drive/folders/1v8IFolD15AUlR-S9gkJTkaMk-7lMadVy",
       "error": ""
     }
+  ],
+  "succeeded_scripts": 1,
+  "elapsed_sec": 124.5,
+  "detected_base_times": [
+    "20270101090000"
+  ],
+  "drive_run_folder_urls": [
+    "https://drive.google.com/drive/folders/1JQD1Qee9E4bxVub2gIji2NqJsOazIIaF"
   ]
 }
