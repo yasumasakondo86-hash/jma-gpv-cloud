@@ -1,0 +1,131 @@
+name: Run JMA GPV Analysis
+
+on:
+  workflow_dispatch:
+    inputs:
+      scripts:
+        description: "実行するスクリプト名 (カンマ区切り、例: MSM_Snowfall_JPCZ_forecast.py)"
+        required: false
+        default: "MSM_Snowfall_JPCZ_forecast.py"
+        type: string
+      init_time:
+        description: "初期時刻 UTC (YYYYMMDDHH / 空欄で最新自動取得)"
+        required: false
+        default: ""
+        type: string
+      max_hours:
+        description: "予報時間上限 (例: 39, 78 / 空欄で全期間)"
+        required: false
+        default: ""
+        type: string
+      lat:
+        description: "断面図・地点指定用の緯度 (例: 36.56 / 空欄でデフォルト)"
+        required: false
+        default: ""
+        type: string
+      lon:
+        description: "断面図・地点指定用の経度 (例: 136.66 / 空欄でデフォルト)"
+        required: false
+        default: ""
+        type: string
+      theta:
+        description: "等温位面・寒気フラックス用の温位 [K] (例: 345 / 空欄でデフォルト)"
+        required: false
+        default: ""
+        type: string
+      level_hpa:
+        description: "地点渦度マップ用の気圧面 [hPa] (例: 500 / 空欄でデフォルト)"
+        required: false
+        default: ""
+        type: string
+      rish_check_only:
+        description: "RISH配信状況チェックのみ実行 (true/false)"
+        required: false
+        default: "false"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  analyze-and-upload:
+    name: "JMA GPV 解析 & Google Drive 保存"
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          path: repo/01_python
+
+      - name: Set up Python 3.12 with pip cache
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: repo/01_python/requirements.txt
+
+      - name: Install system libraries (ecCodes, GEOS, PROJ, Japanese fonts, ffmpeg)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            libeccodes-dev libeccodes-tools \
+            libgeos-dev libproj-dev proj-data proj-bin \
+            fonts-noto-cjk fonts-ipafont-gothic \
+            ffmpeg
+
+      - name: Cache Cartopy NaturalEarth shapefiles
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/cartopy
+          key: cartopy-naturalearth-v1
+
+      - name: Install Python meteorological packages
+        run: |
+          python -m pip install --upgrade pip -q
+          pip install -q \
+            numpy scipy pandas xarray dask \
+            cfgrib eccodes metpy cmocean \
+            cartopy shapely \
+            matplotlib pillow opencv-python-headless \
+            requests beautifulsoup4 urllib3 \
+            jma_grib2
+
+      - name: Pre-warm Cartopy 10m coastlines & Japanese fonts
+        run: |
+          python - <<'PY'
+          import cartopy.feature as cfeature
+          for feat in (
+              cfeature.LAND.with_scale("10m"),
+              cfeature.COASTLINE.with_scale("10m"),
+              cfeature.BORDERS.with_scale("10m"),
+              cfeature.NaturalEarthFeature("cultural", "admin_1_states_provinces_lines", "10m"),
+          ):
+              _ = list(feat.geometries())[:1]
+          print("Cartopy cache ready.")
+          PY
+
+      - name: Run GPV Analysis & Upload MP4 + All PNG Frames to Google Drive
+        working-directory: repo/01_python
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_ROOT_FOLDER_NAME: ${{ vars.GDRIVE_ROOT_FOLDER_NAME || 'JMA_GPV_Output' }}
+          GDRIVE_ROOT_FOLDER_ID: ${{ secrets.GDRIVE_ROOT_FOLDER_ID }}
+        run: |
+          EXTRA_FLAGS=()
+          if [ "${{ inputs.rish_check_only }}" = "true" ]; then
+            EXTRA_FLAGS+=("--rish-check-only")
+          fi
+          python cloud/cloud_job_runner.py \
+            --scripts "${{ inputs.scripts }}" \
+            --init "${{ inputs.init_time }}" \
+            --max-hours "${{ inputs.max_hours }}" \
+            --lat "${{ inputs.lat }}" \
+            --lon "${{ inputs.lon }}" \
+            --theta "${{ inputs.theta }}" \
+            --level-hpa "${{ inputs.level_hpa }}" \
+            "${EXTRA_FLAGS[@]}"

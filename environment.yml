@@ -1,0 +1,26 @@
+name: jma_gpv_env
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.13
+  - xarray
+  - cfgrib
+  - eccodes
+  - metpy
+  - cartopy
+  - geopandas
+  - shapely
+  - cmocean
+  - matplotlib
+  - pillow
+  - opencv
+  - requests
+  - beautifulsoup4
+  - scipy
+  - numpy
+  - pandas
+  - urllib3
+  - pip
+  - pip:
+      - jma_grib2

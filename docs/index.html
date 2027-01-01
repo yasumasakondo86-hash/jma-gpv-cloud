@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1b36" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>JMA GPV クラウド解析 (MSM / GSM)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Header -->
+  <header class="app-header">
+    <div class="brand">
+      <img src="./icons/icon-192.png" alt="GPV" class="brand-icon" />
+      <div>
+        <div class="brand-title">JMA GPV クラウド解析</div>
+        <div class="brand-sub">MSM(58) / GSM(17) → Google Drive 保存</div>
+      </div>
+    </div>
+    <button id="connBadge" class="conn-pill warn" type="button">⚙️ 未設定</button>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <main class="container">
+    <!-- ============================================================ -->
+    <!-- TAB 1: 🚀 解析実行 -->
+    <!-- ============================================================ -->
+    <section id="tab-run" class="tab-panel active">
+      <!-- お気に入り・プリセット -->
+      <div class="card">
+        <div class="card-title">
+          <span>⭐ クイックセット・お気に入り</span>
+          <button id="btnSaveFavorite" class="btn-secondary" type="button" style="padding:5px 10px;font-size:11.5px;">＋ 現在の選択を保存</button>
+        </div>
+        <div id="presetContainer" class="preset-scroll"></div>
+      </div>
+
+      <!-- 初期時刻・予報時間設定 -->
+      <div class="card">
+        <div class="card-title"><span>🕒 初期時刻 (UTC / JST) ＆ 予報時間上限</span></div>
+        <div class="seg-group">
+          <button id="modeAutoBtn" class="seg-btn active" type="button">⚡ 最新データを自動取得</button>
+          <button id="modeManualBtn" class="seg-btn" type="button">📅 日時を指定する</button>
+        </div>
+
+        <div id="manualTimePanel" style="display:none;">
+          <div class="field-group">
+            <label class="field-label" for="initDateInput">対象日 (UTC基準)</label>
+            <input id="initDateInput" type="date" />
+          </div>
+          <label class="field-label">初期時刻を選択 (JST = UTC + 9時間)</label>
+          <div id="utcGrid" class="utc-grid"></div>
+          <div id="initPreviewText" style="margin-top:8px;font-size:12px;color:#7dd3fc;"></div>
+        </div>
+
+        <div class="field-group" style="margin-top:10px;margin-bottom:0;">
+          <label class="field-label" for="maxHoursSelect">予報時間の上限 (短くすると高速に完了します)</label>
+          <select id="maxHoursSelect">
+            <option value="">全期間（制限なし：MSM最大FT78 / GSM最大FT264）</option>
+            <option value="15">15時間先まで (FT15・最速テスト)</option>
+            <option value="24">24時間先まで (FT24・1日先)</option>
+            <option value="39">39時間先まで (FT39・MSM標準)</option>
+            <option value="48">48時間先まで (FT48・2日先)</option>
+            <option value="78">78時間先まで (FT78・MSM最長)</option>
+            <option value="132">132時間先まで (FT132・GSM 5.5日)</option>
+            <option value="264">264時間先まで (FT264・GSM 11日)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 動的追加パラメータ (断面図・エマグラム・等温位面選択時のみ自動表示) -->
+      <div id="extraParamsCard" class="card" style="display:none;">
+        <div class="card-title"><span>📍 地点・高度・温位オプション</span></div>
+        <div class="card-sub">選択中のスクリプトで利用される追加設定です（空欄なら各コードの標準値を使用）</div>
+
+        <div id="latLonSection" style="display:none;">
+          <div class="field-group">
+            <label class="field-label" for="cityPresetSelect">主要都市から自動入力</label>
+            <select id="cityPresetSelect"></select>
+          </div>
+          <div class="field-row">
+            <div class="field-group" id="latFieldWrap">
+              <label class="field-label" for="latInput">緯度 Latitude (20〜50)</label>
+              <input id="latInput" type="number" step="0.01" min="20" max="50" placeholder="標準: 35.0" />
+            </div>
+            <div class="field-group" id="lonFieldWrap">
+              <label class="field-label" for="lonInput">経度 Longitude (120〜150)</label>
+              <input id="lonInput" type="number" step="0.01" min="120" max="150" placeholder="標準: 135.0" />
+            </div>
+          </div>
+        </div>
+
+        <div id="thetaSection" class="field-group" style="display:none;">
+          <label class="field-label" for="thetaInput">対象温位 θ / 相当温位 θe [K]（例: 280, 310, 335, 345）</label>
+          <input id="thetaInput" type="number" step="1" min="240" max="420" placeholder="空欄でスクリプト標準値 (280K / 345K 等)" />
+        </div>
+
+        <div id="levelSection" class="field-group" style="display:none;margin-bottom:0;">
+          <label class="field-label" for="levelHpaSelect">表示気圧面 [hPa]（地点中心渦度マップ用）</label>
+          <select id="levelHpaSelect">
+            <option value="">標準 (500 hPa)</option>
+            <option value="925">925 hPa</option>
+            <option value="850">850 hPa</option>
+            <option value="700">700 hPa</option>
+            <option value="500">500 hPa</option>
+            <option value="300">300 hPa</option>
+            <option value="250">250 hPa</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- スクリプト選択カタログ -->
+      <div class="card">
+        <div class="card-title">
+          <span>🗂️ 解析スクリプト選択</span>
+          <div style="display:flex;gap:6px;">
+            <button id="btnSelectVisible" class="btn-secondary" type="button" style="padding:4px 8px;font-size:11px;">表示中を全選択</button>
+            <button id="btnClearAll" class="btn-secondary" type="button" style="padding:4px 8px;font-size:11px;">クリア</button>
+          </div>
+        </div>
+
+        <div id="modelFilterBar" class="filter-bar"></div>
+        <div id="categoryFilterBar" class="cat-scroll"></div>
+
+        <div class="field-group">
+          <input id="searchInput" type="text" placeholder="🔍 検索 (例: JPCZ, 850, 近畿, エマグラム, 渦度...)" />
+        </div>
+
+        <div id="scriptList" class="script-list"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: ⏳ 進捗・履歴 (Googleドライブ直結) -->
+    <!-- ============================================================ -->
+    <section id="tab-runs" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>⏳ クラウド実行状況 ＆ Googleドライブ履歴</span>
+          <button id="btnRefreshRuns" class="btn-secondary" type="button" style="padding:5px 10px;font-size:12px;">🔄 更新</button>
+        </div>
+        <div class="card-sub">
+          スマホ画面を閉じてもクラウド上で最後まで実行され、MP4動画と全フレーム個別PNGがGoogleドライブに自動保存されます。
+        </div>
+        <div id="runsContainer"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: 📡 RISH配信状況 -->
+    <!-- ============================================================ -->
+    <section id="tab-rish" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>📡 京大RISH 配信目安 ＆ クラウド確認</span>
+          <button id="btnTriggerRishCheck" class="btn-secondary" type="button" style="padding:5px 10px;font-size:11.5px;">📡 実サーバー再確認</button>
+        </div>
+        <div class="card-sub">
+          MSMは初期時刻の約3時間後、GSM(06/18UTC)は約4.5時間後、GSM(00/12UTC 全FT264)は約7.5時間後に配信完了します。
+        </div>
+        <div id="rishScheduleBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📋 直近のRISHアーカイブ実測ファイル数</span></div>
+        <div id="rishCloudBox" style="font-size:12.5px;color:var(--text-secondary);">
+          クラウド実行時に自動取得されたRISHサーバー配信状況がここに表示されます。
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 4: ⚙️ 初期設定 -->
+    <!-- ============================================================ -->
+    <section id="tab-settings" class="tab-panel">
+      <div id="installPwaCard" class="card" style="display:none;border-color:var(--accent);">
+        <div class="card-title"><span>📲 Android アプリとしてホーム画面に追加</span></div>
+        <div class="card-sub">全画面表示でワンタップ起動できるようになります。</div>
+        <button id="btnInstallPwa" class="btn-primary" type="button" style="width:100%;">📲 ホーム画面にインストール</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🔑 GitHub クラウド連携設定（初回1回のみ）</span></div>
+        <div class="card-sub">
+          入力したトークンはこのAndroidスマホ内（ブラウザのlocalStorage）のみに保存され、外部には一切公開されません。
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="ghOwnerInput">GitHub ユーザー名 (Owner)</label>
+          <input id="ghOwnerInput" type="text" placeholder="例: yasum-gpv" autocomplete="off" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="ghRepoInput">GitHub リポジトリ名 (Repository)</label>
+          <input id="ghRepoInput" type="text" placeholder="例: jma-gpv-cloud" autocomplete="off" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="ghBranchInput">対象ブランチ名</label>
+          <input id="ghBranchInput" type="text" value="main" placeholder="main" autocomplete="off" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="ghTokenInput">GitHub Personal Access Token (Fine-grained PAT)</label>
+          <input id="ghTokenInput" type="password" placeholder="github_pat_..." autocomplete="off" />
+          <div style="margin-top:5px;display:flex;justify-content:space-between;align-items:center;">
+            <label style="font-size:11.5px;color:var(--text-secondary);display:flex;align-items:center;gap:5px;">
+              <input id="toggleShowToken" type="checkbox" /> トークンを表示
+            </label>
+            <span style="font-size:11px;color:var(--text-secondary);">必要権限: Actions (Read/Write), Contents (Read)</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button id="btnSaveSettings" class="btn-primary" type="button" style="flex:1;">🔌 接続テスト ＆ 保存</button>
+        </div>
+        <div id="settingsStatusMsg" style="margin-top:10px;font-size:12.5px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📁 Googleドライブ保存仕様</span></div>
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.6;">
+          ・保存先: マイドライブ / <b>JMA_GPV_Output</b> / <code>YYYY-MM-DD_HHUTC_MODEL</code> / <code>スクリプト名</code><br />
+          ・保存内容: 毎回 <b>MP4動画</b> と <b>frames/ 内への全フレーム個別PNG画像</b> の両方を自動保存します。<br />
+          ・このPCの電源が切れていても、GitHubのクラウドサーバー上で24時間いつでも実行可能です。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Floating Launch Action Bar (Shown on Run Tab) -->
+  <div id="launchBar" class="launch-bar">
+    <div class="launch-inner">
+      <div class="sel-summary">
+        選択中: <b id="selectedCountLabel">1</b> 本<br />
+        <span id="selectedModeSummary" style="font-size:11px;">最新時刻自動 / MP4+全PNG保存</span>
+      </div>
+      <button id="btnLaunchCloud" class="btn-primary" type="button">
+        🚀 クラウド実行開始
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="tab-run" type="button">
+      <span class="nav-ico">🚀</span>
+      <span>解析実行</span>
+    </button>
+    <button class="nav-item" data-tab="tab-runs" type="button">
+      <span class="nav-ico">⏳</span>
+      <span>進捗・履歴</span>
+      <span id="runningDot" class="nav-dot"></span>
+    </button>
+    <button class="nav-item" data-tab="tab-rish" type="button">
+      <span class="nav-ico">📡</span>
+      <span>RISH配信</span>
+    </button>
+    <button class="nav-item" data-tab="tab-settings" type="button">
+      <span class="nav-ico">⚙️</span>
+      <span>設定</span>
+    </button>
+  </nav>
+
+  <script src="./app.js"></script>
+</body>
+</html>

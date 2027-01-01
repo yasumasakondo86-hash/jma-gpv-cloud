@@ -1,0 +1,29 @@
+# 気象庁数値予報GPVデータ処理 Python環境用 依存パッケージ一覧
+# 仮想環境名: jma_gpv_env (推奨)
+#
+# 【主要ライブラリ】
+# - 気象解析・データ処理
+xarray>=2024.1.0
+cfgrib>=0.9.10
+eccodes>=2.30.0
+metpy>=1.5.0
+cmocean>=3.0.0
+scipy>=1.10.0
+numpy>=1.24.0
+pandas>=2.0.0
+
+# - 地図・空間幾何
+cartopy>=0.22.0
+geopandas>=0.14.0
+shapely>=2.0.0
+
+# - 描画・画像処理・Web取得
+matplotlib>=3.8.0
+pillow>=10.0.0
+opencv-python>=4.8.0
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+urllib3>=2.0.0
+
+# - 気象庁GRIB2特化ライブラリ
+jma_grib2

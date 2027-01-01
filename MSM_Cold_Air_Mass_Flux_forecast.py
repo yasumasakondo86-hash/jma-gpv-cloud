@@ -1,0 +1,523 @@
+import os
+import sys
+import time
+import glob
+import gc
+import argparse
+import subprocess
+
+# Windows環境でconda activate未実行時でもOpenCV/Cartopy/PROJ/GEOSのDLLを安全に読み込む処理
+if sys.platform == 'win32':
+    conda_lib_bin = os.path.join(sys.prefix, 'Library', 'bin')
+    if os.path.isdir(conda_lib_bin):
+        os.environ['PATH'] = conda_lib_bin + os.pathsep + os.environ.get('PATH', '')
+        if hasattr(os, 'add_dll_directory'):
+            os.add_dll_directory(conda_lib_bin)
+
+import urllib3
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+try:
+    import re
+    import datetime
+    import shutil
+    import traceback
+    import requests
+    import xarray as xr
+    import numpy as np
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import matplotlib.patheffects as pe
+    # 日本語フォントの設定（Windows標準のMS Gothicを指定）
+    plt.rcParams['font.family'] = 'MS Gothic'
+
+    import cartopy.crs as ccrs
+    import cartopy.feature as cfeature
+    from metpy.units import units
+    from jma_common_utils import JMAUtils
+except ImportError as e:
+    print(f"Error: Missing dependency '{e.name}'.")
+    sys.exit(1)
+
+# 1. データダウンロードの設定
+BASE_ARCHIVE_URL = "https://database.rish.kyoto-u.ac.jp/arch/jmadata/data/gpv/original/"
+FILENAME_PATTERN = r"Z__C_RJTD_(\d{14})_MSM_GPV_Rjp_L-pall_FH(\d{2})-(\d{2})_grib2\.bin$"
+QUIVER_SKIP_LAT = 12
+QUIVER_SKIP_LON = 10
+QUIVER_SCALE = 35000
+
+
+def compute_cold_air_mass_flux(p_levels, t_3d, u_3d, v_3d, sp_2d, theta_threshold=280.0):
+    """
+    東北大学 寒気解析ツール (isen_cam) の定式化に基づく寒気質量 (DP) および寒気質量フラックス (MF) の計算
+    
+    Parameters:
+    -----------
+    p_levels : 1D numpy.ndarray
+        気圧面配列 (hPa, 降順: e.g. 1000 down to 100 hPa)
+    t_3d : 3D numpy.ndarray (K, NY, NX)
+        各等圧面の気温 (K)
+    u_3d : 3D numpy.ndarray (K, NY, NX)
+        各等圧面の東風成分 (m/s)
+    v_3d : 3D numpy.ndarray (K, NY, NX)
+        各等圧面の北風成分 (m/s)
+    sp_2d : 2D numpy.ndarray (NY, NX)
+        地上気圧 (hPa)
+    theta_threshold : float
+        寒気を定義する閾値温位 θ_T (K, デフォルト 280.0 K)
+        
+    Returns:
+    --------
+    dp_total : 2D numpy.ndarray (NY, NX)
+        寒気質量 DP = ps - p(θ_T) [hPa]
+    mf_u_total : 2D numpy.ndarray (NY, NX)
+        寒気質量フラックス U成分 [hPa * m/s]
+    mf_v_total : 2D numpy.ndarray (NY, NX)
+        寒気質量フラックス V成分 [hPa * m/s]
+    """
+    K, NY, NX = t_3d.shape
+    p_3d = p_levels[:, None, None]
+    # 温位 θ = T * (1000 / p) ** (Rd / cp)
+    theta_3d = t_3d * (1000.0 / p_3d) ** 0.2857
+
+    dp_total = np.zeros((NY, NX), dtype=np.float64)
+    mf_u_total = np.zeros((NY, NX), dtype=np.float64)
+    mf_v_total = np.zeros((NY, NX), dtype=np.float64)
+    is_active = np.ones((NY, NX), dtype=bool)
+
+    # 地上側から上空に向かって層ごとに積算
+    for k in range(K - 1):
+        p_k0 = p_levels[k]      # 層の下限気圧 (e.g. 1000 hPa)
+        p_k1 = p_levels[k + 1]  # 層の上限気圧 (e.g. 975 hPa)
+
+        # 地表面より上の部分のみを対象
+        p_low = np.minimum(p_k0, sp_2d)
+        p_high = p_k1
+
+        valid_layer = (p_low > p_high) & is_active
+        if not np.any(valid_layer):
+            continue
+
+        # p_low における変数の線形補間
+        frac_low = (p_k0 - p_low) / (p_k0 - p_k1)
+        theta_low = theta_3d[k] + frac_low * (theta_3d[k + 1] - theta_3d[k])
+        u_low = u_3d[k] + frac_low * (u_3d[k + 1] - u_3d[k])
+        v_low = v_3d[k] + frac_low * (v_3d[k + 1] - v_3d[k])
+
+        theta_high = theta_3d[k + 1]
+        u_high = u_3d[k + 1]
+        v_high = v_3d[k + 1]
+
+        # 1. 層全体が閾値温位以上の場合（寒気終了）
+        case_warm = (theta_low >= theta_threshold) & valid_layer
+        is_active[case_warm] = False
+
+        # 2. 層全体が閾値温位未満の場合（全層寒気）
+        case_cold = (theta_high < theta_threshold) & valid_layer & (~case_warm)
+
+        # 3. 層内で閾値温位面と交差する場合
+        case_cross = valid_layer & (~case_warm) & (~case_cold)
+
+        # case_cold の積算
+        dp_c = (p_low - p_high) * case_cold
+        mf_u_c = 0.5 * (u_low + u_high) * dp_c
+        mf_v_c = 0.5 * (v_low + v_high) * dp_c
+
+        # case_cross の積算 (θ == θ_threshold となる気圧面 p_cross を補間)
+        dtheta = np.maximum(theta_high - theta_low, 1e-6)
+        w_cross = np.clip((theta_threshold - theta_low) / dtheta, 0.0, 1.0)
+        p_cross = p_low + w_cross * (p_high - p_low)
+        u_cross = u_low + w_cross * (u_high - u_low)
+        v_cross = v_low + w_cross * (v_high - v_low)
+
+        dp_cross = (p_low - p_cross) * case_cross
+        mf_u_cross = 0.5 * (u_low + u_cross) * dp_cross
+        mf_v_cross = 0.5 * (v_low + v_cross) * dp_cross
+
+        dp_total += (dp_c + dp_cross)
+        mf_u_total += (mf_u_c + mf_u_cross)
+        mf_v_total += (mf_v_c + mf_v_cross)
+
+        # 交差したグリッドは寒気層の上限に達したため非アクティブ化
+        is_active[case_cross] = False
+
+    return dp_total, mf_u_total, mf_v_total
+
+
+def run_worker(fname, fname_surf, temp_dir, base_time_str, start_step, num_steps, global_idx, theta_threshold=280.0):
+    """子プロセスとして実行される処理：1ファイル分のステップをまとめて計算・描画"""
+    os.makedirs(temp_dir, exist_ok=True)
+    target_levels = [1000, 975, 950, 925, 900, 850, 800, 700, 600, 500, 400, 300, 250, 200, 150, 100]
+    base_time_dt = datetime.datetime.strptime(base_time_str, "%Y%m%d%H%M%S")
+    formatted_base_time = base_time_dt.strftime('%Y-%m-%d %H:%M UTC')
+
+    t_keys: dict[str, str | int] = {'typeOfLevel': 'isobaricInhPa', 'shortName': 't'}
+    u_keys: dict[str, str | int] = {'typeOfLevel': 'isobaricInhPa', 'shortName': 'u'}
+    v_keys: dict[str, str | int] = {'typeOfLevel': 'isobaricInhPa', 'shortName': 'v'}
+    msl_keys: dict[str, str | int] = {'typeOfLevel': 'meanSea'}
+    sp_keys: dict[str, str | int] = {'typeOfLevel': 'surface', 'shortName': 'sp'}
+
+    ds_t_all = None
+    ds_u_all = None
+    ds_v_all = None
+    ds_msl_all = None
+    ds_sp_all = None
+
+    try:
+        # 1. IsobaricInhPa のデータをファイル単位で一括読み込み
+        with xr.open_dataset(fname, engine="cfgrib", backend_kwargs={'filter_by_keys': t_keys, 'indexpath': ''}) as ds_t_raw:
+            total_steps = len(ds_t_raw.step) if 'step' in ds_t_raw.dims else 1
+            end_step = min(start_step + max(1, num_steps), total_steps)
+            s_slice = slice(start_step, end_step)
+            da_t = ds_t_raw['t'].isel(step=s_slice) if 'step' in ds_t_raw.dims else ds_t_raw['t']
+            ds_t_all = da_t.sel(isobaricInhPa=target_levels).sortby("latitude").sortby("isobaricInhPa", ascending=False).load()
+
+        with xr.open_dataset(fname, engine="cfgrib", backend_kwargs={'filter_by_keys': u_keys, 'indexpath': ''}) as ds_u_raw:
+            da_u = ds_u_raw['u'].isel(step=s_slice) if 'step' in ds_u_raw.dims else ds_u_raw['u']
+            ds_u_all = da_u.sel(isobaricInhPa=target_levels).sortby("latitude").sortby("isobaricInhPa", ascending=False).load()
+
+        with xr.open_dataset(fname, engine="cfgrib", backend_kwargs={'filter_by_keys': v_keys, 'indexpath': ''}) as ds_v_raw:
+            da_v = ds_v_raw['v'].isel(step=s_slice) if 'step' in ds_v_raw.dims else ds_v_raw['v']
+            ds_v_all = da_v.sel(isobaricInhPa=target_levels).sortby("latitude").sortby("isobaricInhPa", ascending=False).load()
+
+        # 2. Lsurf から海面気圧 (prmsl) と 地上気圧 (sp) を読み込み
+        with xr.open_dataset(fname_surf, engine="cfgrib", backend_kwargs={'filter_by_keys': msl_keys, 'indexpath': ''}) as ds_msl_raw:
+            ds_msl_all = ds_msl_raw.sortby("latitude").load()
+
+        with xr.open_dataset(fname_surf, engine="cfgrib", backend_kwargs={'filter_by_keys': sp_keys, 'indexpath': ''}) as ds_sp_raw:
+            ds_sp_all = ds_sp_raw.sortby("latitude").load()
+
+        n_local = len(ds_t_all.step) if 'step' in ds_t_all.dims else 1
+        p_levels_arr = np.array(target_levels, dtype=np.float64)
+
+        for offset in range(n_local):
+            cur_global_idx = global_idx + offset
+            data_step_t = ds_t_all.isel(step=offset) if 'step' in ds_t_all.dims else ds_t_all
+            data_step_u = ds_u_all.isel(step=offset) if 'step' in ds_u_all.dims else ds_u_all
+            data_step_v = ds_v_all.isel(step=offset) if 'step' in ds_v_all.dims else ds_v_all
+            data_step_pall = xr.Dataset({'t': data_step_t, 'u': data_step_u, 'v': data_step_v})
+
+            step_val = data_step_t.step.values if 'step' in data_step_t.coords else np.timedelta64(0, 'h')
+            forecast_hour = int(step_val / np.timedelta64(1, 'h')) if 'step' in data_step_t.coords else 0
+
+            data_step_msl = ds_msl_all.sel(step=step_val) if 'step' in ds_msl_all.dims else ds_msl_all
+            data_step_sp = ds_sp_all.sel(step=step_val) if 'step' in ds_sp_all.dims else ds_sp_all
+
+            lat_pall = data_step_pall['latitude']
+            lon_pall = data_step_pall['longitude']
+            lat_surf = data_step_msl['latitude']
+            lon_surf = data_step_msl['longitude']
+
+            # 地上気圧 sp を pall 格子へ内挿 (Pa -> hPa)
+            sp_on_pall = data_step_sp['sp'].interp(latitude=lat_pall, longitude=lon_pall).values / 100.0
+
+            t_vals = data_step_pall['t'].values
+            u_vals = data_step_pall['u'].values
+            v_vals = data_step_pall['v'].values
+
+            # 寒気質量 DP および 寒気質量フラックス MF の計算
+            dp_val, mf_u_val, mf_v_val = compute_cold_air_mass_flux(
+                p_levels_arr, t_vals, u_vals, v_vals, sp_on_pall, theta_threshold=theta_threshold
+            )
+            mf_mag_val = np.sqrt(mf_u_val ** 2 + mf_v_val ** 2)
+
+            # 海面更正気圧 (Pa -> hPa)
+            prmsl_val = data_step_msl['prmsl'].values / 100.0
+
+            # 描画処理
+            fig = plt.figure(figsize=(12, 10))
+            ax = plt.axes(projection=ccrs.PlateCarree())
+            ax.set_extent([120, 150, 20, 50], crs=ccrs.PlateCarree())
+
+            # 地理情報の追加
+            ax.add_feature(cfeature.COASTLINE, linewidth=0.8, edgecolor='black')
+            ax.add_feature(cfeature.BORDERS, linestyle=':', edgecolor='black')
+            prefectures = cfeature.NaturalEarthFeature(
+                category='cultural', name='admin_1_states_provinces_lines', scale='10m', facecolor='none'
+            )
+            ax.add_feature(prefectures, linewidth=0.3, edgecolor='gray')
+
+            # 1. 寒気質量フラックスの大きさ (陰影: turbo カラーマップ)
+            mf_levels = np.arange(500, 5001, 250)
+            cf = ax.contourf(
+                lon_pall, lat_pall, mf_mag_val, levels=mf_levels,
+                cmap='turbo', extend='max', alpha=0.85, transform=ccrs.PlateCarree()
+            )
+            cbar = plt.colorbar(cf, orientation='vertical', pad=0.02, aspect=40)
+            cbar.set_ticks(list(range(500, 5001, 500)))
+            cbar.set_label(f'Cold Air Mass Flux Magnitude (hPa·m/s, θ ≤ {theta_threshold:g}K)', fontsize=11)
+
+            # 2. 寒気質量 DP (等値線: 青系破線, 100hPa間隔)
+            dp_levels = np.arange(100, 1001, 100)
+            cs_dp = ax.contour(
+                lon_pall, lat_pall, dp_val, levels=dp_levels,
+                colors='#003366', linewidths=0.9, linestyles='--', alpha=0.8, transform=ccrs.PlateCarree()
+            )
+            JMAUtils.label_contours_with_halo(
+                ax, cs_dp, halo_width=1.8, halo_color='white',
+                inline=True, fontsize=8, fmt='%d', colors='#003366'
+            )
+
+            # 3. 海面気圧 MSLP (等値線: 黒実線, 20hPaごとに太線)
+            mslp_levs = np.arange(940, 1053, 4)
+            mslp_lws = [1.5 if lev % 20 == 0 else 0.7 for lev in mslp_levs]
+            cs_msl = ax.contour(
+                lon_surf, lat_surf, prmsl_val, levels=mslp_levs,
+                colors='black', linewidths=mslp_lws, alpha=0.6, transform=ccrs.PlateCarree()
+            )
+            JMAUtils.label_contours_with_halo(
+                ax, cs_msl, halo_width=1.8, halo_color='white',
+                inline=True, fontsize=8, fmt='%d'
+            )
+
+            # 4. 寒気質量フラックス ベクトル (Quiver: 少し間引き＋白縁取り＋0ベクトル除外)
+            valid_q = (dp_val > 10.0) & (mf_mag_val >= 200.0)
+            mf_u_plot = np.where(valid_q, mf_u_val, np.nan)
+            mf_v_plot = np.where(valid_q, mf_v_val, np.nan)
+            skip_lat = QUIVER_SKIP_LAT
+            skip_lon = QUIVER_SKIP_LON
+            qvr = ax.quiver(
+                lon_pall.values[::skip_lon], lat_pall.values[::skip_lat],
+                mf_u_plot[::skip_lat, ::skip_lon], mf_v_plot[::skip_lat, ::skip_lon],
+                transform=ccrs.PlateCarree(), color='black', alpha=0.92,
+                scale=QUIVER_SCALE, width=0.0023, headwidth=3.5, headlength=4.5,
+                zorder=6
+            )
+            qvr.set_path_effects([pe.Stroke(linewidth=1.4, foreground='white'), pe.Normal()])
+            qk = ax.quiverkey(
+                qvr, 0.85, 0.03, 2000, '2000 hPa·m/s', labelpos='E', coordinates='axes',
+                fontproperties={'size': 10, 'weight': 'bold'}
+            )
+            qk.set_zorder(7)
+
+            # タイトルと注記
+            valid_time_str = JMAUtils.format_valid_time_jst(data_step_pall.valid_time)
+            plt.title(
+                f"MSM Cold Air Mass Flux (θ ≤ {theta_threshold:g}K), DP & MSLP\n"
+                f"Base: {formatted_base_time} / Valid: {valid_time_str} (FH{forecast_hour:02d})",
+                fontsize=14
+            )
+            ax.text(
+                0.5, -0.01, '※気象庁数値予報GPVデータを京都大学生存圏研究所の生存圏データベースから取得し利用しました。',
+                ha='center', va='top', transform=ax.transAxes, fontsize=10, color='gray'
+            )
+
+            # フレームを保存
+            frame_path = os.path.join(temp_dir, f"frame_{cur_global_idx:03d}.png")
+            plt.savefig(frame_path, bbox_inches='tight', dpi=200)
+            plt.close(fig)
+            plt.close('all')
+            print(f"Processed: Base: {formatted_base_time} / Valid: {valid_time_str} (FH{forecast_hour:02d}) -> frame_{cur_global_idx:03d}.png")
+
+    except Exception as e:
+        traceback.print_exc()
+        print(f"\nError processing steps {start_step}..{start_step + num_steps - 1}: {e}")
+        sys.exit(1)
+    finally:
+        del ds_t_all, ds_u_all, ds_v_all, ds_msl_all, ds_sp_all
+        gc.collect()
+
+
+def run_manager(init_arg=None, theta_arg=None, max_files=None, max_steps=None, keep_images=False, delete_images=False):
+    print("=== MSM 寒気質量フラックス (Cold Air Mass Flux) 予測図生成ツール ===")
+    if init_arg is not None:
+        user_input = init_arg.strip()
+        if user_input and not (user_input.isdigit() and len(user_input) in [10, 12]):
+            print(f"エラー: 初期時刻 '{user_input}' の形式が正しくありません (YYYYMMDDHH または YYYYMMDDHHMM)。")
+            sys.exit(1)
+    else:
+        print("MSM GPV 初期時刻の指定 (UTC)")
+        print("  Enterのみ: 最新のデータを自動取得")
+        print("  YYYYMMDDHH: 指定した時刻のデータを取得 (例: 2024040500)")
+        try:
+            user_input = input(">> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            user_input = ""
+        print(f"入力内容: '{user_input}' を受け付けました。")
+
+    if theta_arg is not None:
+        theta_threshold = float(theta_arg)
+    elif init_arg is not None:
+        theta_threshold = 280.0
+    else:
+        print("\n寒気判定の閾値温位 θ_T [K] (デフォルト: 280 K)")
+        print("  Enterのみ: 280 K を使用")
+        try:
+            theta_input = input(">> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            theta_input = ""
+
+        theta_threshold = 280.0
+        if theta_input:
+            try:
+                theta_threshold = float(theta_input)
+            except ValueError:
+                print("無効な数値入力のため、デフォルトの 280.0 K を使用します。")
+                theta_threshold = 280.0
+    print(f"閾値温位: {theta_threshold} K で処理を開始します...")
+
+    # 指定された(または最新の)初期時刻に紐づく全てのURLを取得
+    try:
+        rel_path, base_time_str, target_files = JMAUtils.get_remote_url_info(
+            user_input, model_type="MSM", pattern=FILENAME_PATTERN, verify_ssl=False
+        )
+    except Exception as e:
+        print(f"Error getting GRIB URL: {e}")
+        sys.exit(1)
+
+    target_files = sorted(target_files, key=JMAUtils.parse_fh_start)
+    if max_files is not None and max_files > 0:
+        target_files = target_files[:max_files]
+
+    if not target_files:
+        print("対象となる MSM GRIB2 ファイルが見つかりませんでした。")
+        sys.exit(1)
+
+    # 3. 動画作成の準備
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    temp_dir = os.path.join(os.path.dirname(script_dir), "02_jpeg", "MSM_Cold_Air_Mass_Flux_forecast")
+    if os.path.exists(temp_dir):
+        shutil.rmtree(temp_dir, ignore_errors=True)
+    os.makedirs(temp_dir, exist_ok=True)
+
+    frame_idx = 0
+    chk_keys: dict[str, str | int] = {'typeOfLevel': 'isobaricInhPa', 'shortName': 't'}
+
+    # 逐次ダウンロード・ファイル単位バッチ処理・逐次削除
+    for fname in target_files:
+        if max_steps is not None and max_steps > 0 and frame_idx >= max_steps:
+            break
+
+        local_pall = None
+        local_surf = None
+        try:
+            url = f"{BASE_ARCHIVE_URL}{rel_path}/{fname}"
+            local_pall = str(JMAUtils.download_file(url, fname, verify_ssl=False))
+
+            fname_surf = JMAUtils.get_msm_surf_filename(fname)
+            url_surf = f"{BASE_ARCHIVE_URL}{rel_path}/{fname_surf}"
+            local_surf = str(JMAUtils.download_file(url_surf, fname_surf, verify_ssl=False))
+
+            try:
+                with xr.open_dataset(local_pall, engine="cfgrib",
+                                     backend_kwargs={'filter_by_keys': chk_keys, 'indexpath': ''}) as ds_chk:
+                    num_file_steps = len(ds_chk.step) if 'step' in ds_chk.dims else 1
+            except Exception:
+                num_file_steps = 1
+
+            steps_to_run = num_file_steps
+            if max_steps is not None and max_steps > 0:
+                steps_to_run = min(steps_to_run, max_steps - frame_idx)
+            if steps_to_run <= 0:
+                break
+
+            print(f"\n--- ファイル処理開始: {os.path.basename(local_pall)} ({steps_to_run}/{num_file_steps} ステップ一括処理) ---")
+            worker_cmd = [
+                sys.executable, __file__,
+                "--worker",
+                "--fname", local_pall,
+                "--surf_fname", local_surf,
+                "--temp_dir", temp_dir,
+                "--base_time_str", base_time_str,
+                "--start_step", "0",
+                "--num_steps", str(steps_to_run),
+                "--global_idx", str(frame_idx),
+                "--theta_threshold", str(theta_threshold)
+            ]
+
+            proc = subprocess.run(worker_cmd)
+            if proc.returncode != 0:
+                print(f"[警告] {os.path.basename(local_pall)} の処理でエラーが発生しました。")
+
+            frame_idx += steps_to_run
+        finally:
+            gc.collect()
+            for fpath in (local_pall, local_surf):
+                if fpath:
+                    if os.path.exists(fpath):
+                        for _ in range(3):
+                            try:
+                                os.remove(fpath)
+                                break
+                            except Exception:
+                                gc.collect()
+                                time.sleep(0.3)
+                    JMAUtils.cleanup_idx(fpath)
+
+    # 4. 動画の作成 (OpenCV / JMAUtils.make_video)
+    video_dir = os.path.join(os.path.dirname(script_dir), "03_MP4", "MSM_Cold_Air_Mass_Flux_forecast")
+    os.makedirs(video_dir, exist_ok=True)
+    output_video = os.path.join(video_dir, f"{base_time_str}_MSM_Cold_Air_Mass_Flux_forecast.mp4")
+
+    png_list = sorted(glob.glob(os.path.join(temp_dir, "frame_*.png")))
+    if png_list:
+        print(f"\n動画を生成中: {output_video}")
+        JMAUtils.make_video(png_list, output_video, fps=2)
+        print(f"\n動画の生成が完了しました: {os.path.abspath(output_video)}")
+    else:
+        print("\nエラー: フレーム画像が生成されませんでした。")
+
+    # 動画生成完了後、ステップ画像の削除要否を確認
+    if png_list:
+        if delete_images:
+            time.sleep(1)
+            shutil.rmtree(temp_dir, ignore_errors=True)
+            print("ステップ画像を削除しました。")
+        elif keep_images:
+            print(f"ステップ画像は保持されました: {temp_dir}")
+        else:
+            try:
+                delete_confirm = input(f"ステップ画像 ({temp_dir}) を削除しますか？ (y/n): ").strip().lower()
+            except (EOFError, KeyboardInterrupt):
+                delete_confirm = 'n'
+
+            if delete_confirm == 'y':
+                time.sleep(1)
+                shutil.rmtree(temp_dir, ignore_errors=True)
+                print("ステップ画像を削除しました。")
+            else:
+                print(f"ステップ画像は保持されました: {temp_dir}")
+
+    print(f"完了しました。ファイルを確認してください: {os.path.abspath(output_video)}")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--worker", action="store_true")
+    parser.add_argument("--fname", type=str)
+    parser.add_argument("--surf_fname", type=str)
+    parser.add_argument("--temp_dir", type=str)
+    parser.add_argument("--base_time_str", type=str)
+    parser.add_argument("--start_step", type=int, default=0)
+    parser.add_argument("--num_steps", type=int, default=1)
+    parser.add_argument("--global_idx", type=int)
+    parser.add_argument("--theta_threshold", type=float, default=280.0)
+    parser.add_argument("--init", type=str, default=None)
+    parser.add_argument("--theta", type=float, default=None)
+    parser.add_argument("--max-files", type=int, default=None)
+    parser.add_argument("--max-steps", type=int, default=None)
+    parser.add_argument("--keep-images", action="store_true")
+    parser.add_argument("--delete-images", action="store_true")
+    args = parser.parse_args()
+
+    if args.worker:
+        run_worker(
+            args.fname, args.surf_fname, args.temp_dir,
+            args.base_time_str, args.start_step, args.num_steps, args.global_idx,
+            theta_threshold=args.theta_threshold
+        )
+    else:
+        run_manager(
+            init_arg=args.init,
+            theta_arg=args.theta,
+            max_files=args.max_files,
+            max_steps=args.max_steps,
+            keep_images=args.keep_images,
+            delete_images=args.delete_images
+        )
+
+
+if __name__ == "__main__":
+    main()
+

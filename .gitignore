@@ -1,0 +1,66 @@
+# =====================================================================
+# JMA Numerical Prediction GPV Cloud App (.gitignore)
+# - MSM_*.py / GSM_*.py / jma_common_utils.py / cloud/ / docs/ のみを管理
+# - 認証情報を含む JRA3Q_*.py や大容量バイナリ・一時出力は厳格に除外
+# =====================================================================
+
+# JRA-3Q (外部アーカイブ認証情報を含むためGit除外) & 対象外スクリプト
+JRA3Q_*.py
+run_all_jra3q.py
+Radar_*.py
+Himawari_data.py
+rain_nowcast_plot.py
+
+# ローカル検証・テスト・一時スクリプト
+test*.py
+replace*.py
+update_*.py
+scratch/
+tests/
+validation/
+data_gsm/
+data_msm/
+.cache/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 気象バイナリデータ (GRIB2 / NetCDF / インデックス)
+*.bin
+*.grib
+*.grib2
+*.grb2
+*.nc
+*.idx
+*.idx.*
+*.tmp
+
+# ローカル生成画像・動画・アーカイブ (docs/icons/ のみ許可)
+02_jpeg/
+03_MP4/
+*.mp4
+*.avi
+*.mov
+*.zip
+*.tar
+*.tar.gz
+*.tar.xz
+*.png
+!docs/icons/*.png
+
+# 認証情報・シークレット・環境変数ファイル (絶対にコミットしない)
+.env
+.env.*
+*client_secret*.json
+*credentials*.json
+*gdrive_token*.json
+*oauth*.json
+*.pem
+*.key
+
+# エディタ・OS設定 (Colabノートブック等も必要に応じて除外)
+.vscode/
+.DS_Store
+Thumbs.db
+JPCZ_Cloud_App_Colab.ipynb

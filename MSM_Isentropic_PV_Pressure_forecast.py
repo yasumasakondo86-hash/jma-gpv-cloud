@@ -1,0 +1,416 @@
+import os
+import sys
+from jma_common_utils import JMAUtils
+
+import re
+import datetime
+from pathlib import Path
+import shutil
+import time
+import gc
+import glob
+import argparse
+import subprocess
+
+import xarray as xr
+import numpy as np
+import metpy.calc as mpcalc
+from metpy.units import units
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
+import matplotlib
+from matplotlib.patches import Patch
+import matplotlib.patheffects as pe
+import scipy.ndimage as ndimage
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+# 日本語フォントの設定（Windows標準のMS Gothicを指定）
+plt.rcParams['font.family'] = 'MS Gothic'
+
+# MetPyの単位レジストリに PVU を定義
+try:
+    units.define('PVU = 10**-6 * kelvin * meter**2 / (kilogram * second) = PVU')
+except Exception:
+    pass
+
+BASE_URL = "https://database.rish.kyoto-u.ac.jp/arch/jmadata/data/gpv/original/"
+# MSM L-pall (気圧面) ファイルパターン
+FILENAME_PATTERN = r"Z__C_RJTD_(\d{14})_MSM_GPV_Rjp_L-pall_FH(\d{2})-(\d{2})_grib2\.bin$"
+
+# 都道府県境界データをグローバルで一度だけ定義し、ループ内での再ロードを防ぐ
+PREFECTURES = cfeature.NaturalEarthFeature(category='cultural', name='admin_1_states_provinces_lines', scale='10m', facecolor='none')
+
+def open_msm_isobaric(path):
+    target_levels = [100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 850, 900, 925, 950, 975, 1000]
+
+    datasets = []
+    for var_name in ["u", "v", "t"]:
+        idx_p = f"{path}.{var_name}.idx"
+        try:
+            ds_v = xr.open_dataset(path, engine="cfgrib", backend_kwargs={
+                "filter_by_keys": {"typeOfLevel": "isobaricInhPa", "shortName": var_name},
+                "indexpath": idx_p
+            }, chunks={'step': 1})
+            p_coord = "isobaricInhPa" if "isobaricInhPa" in ds_v.coords else "level" if "level" in ds_v.coords else None
+            if p_coord:
+                available_levels = [l for l in target_levels if l in ds_v[p_coord].values]
+                if available_levels:
+                    ds_var = ds_v.sel({p_coord: available_levels})
+                    if p_coord != "isobaricInhPa":
+                        ds_var = ds_var.rename({p_coord: "isobaricInhPa"})
+                    datasets.append(ds_var)
+        finally:
+            JMAUtils.cleanup_idx(idx_p)
+
+    # 個別に読み込んだ変数をマージ
+    ds = xr.merge(datasets, compat='override')
+    ds = ds.sortby("latitude").sortby("isobaricInhPa", ascending=True)
+    return ds
+
+def compute_isentropic(ds, theta_target):
+    # 気圧・温度・風・座標の単位設定
+    p = ds['isobaricInhPa'].metpy.unit_array
+    T = ds['t'].metpy.unit_array
+    u = ds['u'].metpy.unit_array
+    v = ds['v'].metpy.unit_array
+    lat = ds['latitude'].metpy.unit_array
+    lon = ds['longitude'].metpy.unit_array
+
+    # 温位の計算
+    theta = mpcalc.potential_temperature(p[:, None, None], T)
+    del T # 温度配列は不要になったので即座に解放
+
+    # 水平格子間隔
+    dx, dy = mpcalc.lat_lon_grid_deltas(lon, lat)
+
+    # 3次元傾圧渦位 (PV) の計算
+    pv = mpcalc.potential_vorticity_baroclinic(
+        theta, p[:, None, None], u, v,
+        dx[None, :, :], dy[None, :, :],
+        lat[None, :, None]
+    )
+
+    theta_vals = theta.to('kelvin').magnitude.astype(np.float32)
+    pv_pvu = pv.to('PVU').magnitude.astype(np.float32)
+    del theta, dx, dy, u, v, pv
+    gc.collect()
+
+    # 指定等温位面 (theta_target) への等値面垂直内挿
+    from metpy.interpolate import interpolate_to_isosurface
+    u_vals = ds['u'].values.astype(np.float32)
+    v_vals = ds['v'].values.astype(np.float32)
+    p_3d = np.broadcast_to(ds['isobaricInhPa'].values[:, None, None], theta_vals.shape).astype(np.float32)
+
+    is_pv = interpolate_to_isosurface(theta_vals, pv_pvu, theta_target)
+    del pv_pvu
+    is_u = interpolate_to_isosurface(theta_vals, u_vals, theta_target)
+    del u_vals
+    is_v = interpolate_to_isosurface(theta_vals, v_vals, theta_target)
+    del v_vals
+    is_p = interpolate_to_isosurface(theta_vals, p_3d, theta_target)
+    del p_3d, theta_vals
+    gc.collect()
+
+    coords = {k: v for k, v in ds.coords.items() if k != 'isobaricInhPa'}
+    return xr.Dataset({
+        "isentropic_p": (("latitude", "longitude"), is_p),
+        "isentropic_pv": (("latitude", "longitude"), is_pv),
+        "isentropic_u": (("latitude", "longitude"), is_u),
+        "isentropic_v": (("latitude", "longitude"), is_v),
+        "isentropic_speed": (("latitude", "longitude"), np.sqrt(is_u**2 + is_v**2))
+    }, coords=coords).expand_dims("step")
+
+
+def plot_msm_isentropic(ds_is, step_idx, png_path, theta_target):
+    data = ds_is.isel(step=step_idx)
+    base_time = data.time.dt.strftime('%Y-%m-%d %H:%M UTC').item()
+    valid_time = JMAUtils.format_valid_time_jst(data.valid_time)
+    fh = int(data.step.values / np.timedelta64(1, 'h'))
+
+    fig = plt.figure(figsize=(12, 10))
+    ax = plt.axes(projection=ccrs.PlateCarree())
+    ax.set_extent([120, 150, 20, 50], crs=ccrs.PlateCarree())
+    ax.add_feature(cfeature.COASTLINE, linewidth=1.0)
+    ax.add_feature(cfeature.BORDERS, linestyle=':')
+    ax.add_feature(PREFECTURES, linewidth=0.5, edgecolor='gray')
+
+    # 1. 渦位 (PV) カラーシェード (0 ~ 8 PVU)
+    pv_levels = np.arange(0, 8.25, 0.25)
+    cf = ax.contourf(data.longitude, data.latitude, data.isentropic_pv,
+                     levels=pv_levels, cmap='turbo', extend="both", transform=ccrs.PlateCarree())
+    cbar = plt.colorbar(cf, orientation="vertical", label=f"{theta_target:g}K Potential Vorticity (PVU)", shrink=0.8, pad=0.02)
+    cbar.set_ticks(np.arange(0, 9, 1).tolist())
+
+    # 動力学的圏界面（2.0 PVU）の等値線を平滑化してマゼンタ太線（白縁取り付き）で描画
+    raw_pv = data.isentropic_pv.values
+    pv_nan_mask = np.isnan(raw_pv)
+    if not np.all(pv_nan_mask):
+        filled_pv = np.where(pv_nan_mask, 0.0, raw_pv)
+        pv_smooth = ndimage.gaussian_filter(filled_pv, sigma=1.2, mode='nearest')
+        pv_smooth = np.where(pv_nan_mask, np.nan, pv_smooth)
+    else:
+        pv_smooth = raw_pv
+
+    if np.nanmin(pv_smooth) <= 2.0 <= np.nanmax(pv_smooth):
+        cs_tp = ax.contour(data.longitude, data.latitude, pv_smooth, levels=[2.0],
+                           colors='magenta', linewidths=2.0, transform=ccrs.PlateCarree())
+        if hasattr(cs_tp, 'set_path_effects'):
+            cs_tp.set_path_effects([pe.Stroke(linewidth=3.2, foreground='white'), pe.Normal()])
+        elif hasattr(cs_tp, 'collections'):
+            for collection in cs_tp.collections:
+                collection.set_path_effects([pe.Stroke(linewidth=3.2, foreground='white'), pe.Normal()])
+        clbls_tp = ax.clabel(cs_tp, inline=True, fontsize=9.5, fmt='2.0 PVU', colors='magenta')
+        if clbls_tp:
+            plt.setp(clbls_tp, path_effects=[pe.Stroke(linewidth=2.5, foreground='white'), pe.Normal()], weight='bold')
+
+    # 2. 等温位面 気圧 (等圧線: ガウシアン平滑化 + 30hPa間隔、60hPa毎に太線 + 白線・黒縁取り)
+    raw_p = data.isentropic_p.values
+    nan_mask = np.isnan(raw_p)
+    if not np.all(nan_mask):
+        filled_p = np.where(nan_mask, np.nanmean(raw_p) if not np.isnan(np.nanmean(raw_p)) else 500.0, raw_p)
+        p_smooth = ndimage.gaussian_filter(filled_p, sigma=1.5, mode='nearest')
+        p_smooth = np.where(nan_mask, np.nan, p_smooth)
+
+        min_p = np.nanmin(p_smooth)
+        max_p = np.nanmax(p_smooth)
+        p_levels = np.arange(np.floor(min_p / 30) * 30, np.ceil(max_p / 30) * 30 + 30, 30)
+        p_lws = [1.6 if round(p_val) % 60 == 0 else 0.9 for p_val in p_levels]
+        
+        cs_p = ax.contour(data.longitude, data.latitude, p_smooth,
+                          levels=p_levels, colors='white', linewidths=p_lws, transform=ccrs.PlateCarree())
+        if hasattr(cs_p, 'set_path_effects'):
+            cs_p.set_path_effects([pe.Stroke(linewidth=2.0, foreground='black'), pe.Normal()])
+        elif hasattr(cs_p, 'collections'):
+            for collection in cs_p.collections:
+                collection.set_path_effects([pe.Stroke(linewidth=2.0, foreground='black'), pe.Normal()])
+
+        label_levels = [p_val for p_val in p_levels if round(p_val) % 60 == 0 or len(p_levels) <= 12]
+        clbls = ax.clabel(cs_p, levels=label_levels, inline=True, fontsize=9.5, fmt='%d hPa', colors='white', inline_spacing=8)
+        if clbls:
+            plt.setp(clbls, path_effects=[pe.Stroke(linewidth=2.5, foreground='black'), pe.Normal()], weight='bold')
+
+    # 3. 等温位面上の風 (kt)
+    u_kt = (data.isentropic_u.values * units('m/s')).to('knots').magnitude
+    v_kt = (data.isentropic_v.values * units('m/s')).to('knots').magnitude
+    speed_kt = np.sqrt(u_kt**2 + v_kt**2)
+
+    # 強風域（ジェット気流: 80kt以上、120kt以上）のハッチング描画
+    if np.nanmax(speed_kt) >= 80:
+        hatch_levels = [80, 120, 1000]
+        hatches = ['////', 'xxxx']
+        cf_hatch = ax.contourf(data.longitude, data.latitude, speed_kt,
+                               levels=hatch_levels, hatches=hatches,
+                               colors='none', transform=ccrs.PlateCarree())
+        cf_hatch.set_edgecolor('white')
+        cf_hatch.set_linewidth(0.4)
+
+    # 風の矢羽根
+    skip_lat = 10
+    skip_lon = 8
+    ax.barbs(data.longitude[::skip_lon], data.latitude[::skip_lat],
+             u_kt[::skip_lat, ::skip_lon], v_kt[::skip_lat, ::skip_lon],
+             transform=ccrs.PlateCarree(), length=4.5, linewidth=0.4, color='black')
+
+    # 凡例の追加 (2.0 PVU, ジェット気流)
+    bg_color = plt.get_cmap('turbo')(0.0)
+    tropo_line = Line2D([0], [0], color='magenta', lw=2.0, label='Tropopause (2.0 PVU)')
+    tropo_line.set_path_effects([pe.Stroke(linewidth=3.0, foreground='white'), pe.Normal()])
+    legend_handles = [
+        tropo_line,
+        Patch(facecolor=bg_color, edgecolor='white', hatch='////', label='Jet (80-120kt)'),
+        Patch(facecolor=bg_color, edgecolor='white', hatch='xxxx', label='Jet (≥120kt)')
+    ]
+    ax.legend(handles=legend_handles, loc='lower right', fontsize=9, frameon=True, facecolor='white', framealpha=0.85)
+
+    # タイトルおよびクレジット
+    plt.title(f"MSM {theta_target:g}K Isentropic PV (PVU), Pressure (hPa) & Wind\nBase: {base_time} / Valid: {valid_time} (FH{fh:02d})", fontsize=13)
+    ax.text(0.5, -0.01, '※気象庁数値予報GPVデータを京都大学生存圏研究所の生存圏データベースから取得し利用しました。',
+            ha='center', va='top', transform=ax.transAxes, fontsize=9, color='gray')
+
+    fig.savefig(png_path, bbox_inches='tight', dpi=200)
+    plt.close(fig)
+
+
+def run_worker(rel_path, fname, init_ts, temp_dir, theta_target, step_start=None, step_end=None):
+    grib_path = Path("data_msm") / fname
+    if not grib_path.exists():
+        url = f"{BASE_URL}{rel_path}/{fname}"
+        grib_path = JMAUtils.download_file(url, f"data_msm/{fname}", verify_ssl=False)
+
+    print(f"\n--- Worker Processing: {fname} (Theta={theta_target:g}K, Step: {step_start} to {step_end}) ---")
+    try:
+        ds_full = open_msm_isobaric(grib_path)
+
+        if step_start is not None or step_end is not None:
+            if 'step' in ds_full.dims:
+                ds_full = ds_full.isel(step=slice(step_start, step_end))
+
+        num_steps = ds_full.sizes.get("step", 1)
+        for s in range(num_steps):
+            ds_step = ds_full.isel(step=s) if "step" in ds_full.dims else ds_full
+            ds_step = ds_step.sortby("latitude").astype(np.float32).compute()
+            ds_is = compute_isentropic(ds_step, theta_target)
+
+            fh_val = int(ds_step.step.values / np.timedelta64(1, 'h'))
+            theta_str = f"{int(theta_target)}" if theta_target.is_integer() else f"{theta_target}"
+            png_p = os.path.join(temp_dir, f"isentropic_{theta_str}K_{init_ts}_fh{fh_val:03d}.png")
+            plot_msm_isentropic(ds_is, 0, png_p, theta_target)
+
+            ds_step.close()
+            ds_is.close()
+            print(f"  Processed MSM FH{fh_val:03d}")
+            del ds_step, ds_is, fh_val
+            gc.collect()
+
+        ds_full.close()
+        print(f"--- Worker Finished: {fname} ---\n")
+        return True
+    except Exception as e:
+        print(f"Error in worker ({fname}): {e}")
+        import traceback
+        traceback.print_exc()
+        return False
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--worker", action="store_true", help="Run in worker mode")
+    parser.add_argument("--fname", type=str, help="GRIB file name")
+    parser.add_argument("--init_ts", type=str, help="Initial timestamp")
+    parser.add_argument("--rel_path", type=str, help="Relative path on server")
+    parser.add_argument("--temp_dir", type=str, help="Temporary directory")
+    parser.add_argument("--theta", type=float, default=345.0, help="Target potential temperature in K (default: 345.0)")
+    parser.add_argument("--step_start", type=int, help="Step index start")
+    parser.add_argument("--step_end", type=int, help="Step index end")
+    args = parser.parse_args()
+
+    # --- Worker Mode ---
+    if args.worker:
+        success = run_worker(args.rel_path, args.fname, args.init_ts, args.temp_dir, args.theta, args.step_start, args.step_end)
+        sys.exit(0 if success else 1)
+
+    # --- Manager Mode ---
+    print("MSM 等温位面解析 (渦位 PVU & 気圧 hPa) - Subprocess Manager")
+
+    # 初期時刻の指定
+    user_input = getattr(args, 'init_ts', None)
+    if not user_input:
+        try:
+            user_input = input("初期時刻 (UTC) Enter:最新 / YYYYMMDDHH:指定 >> ").strip()
+        except (KeyboardInterrupt, EOFError):
+            user_input = ""
+
+    # 等温位面の指定
+    theta_input = getattr(args, 'theta', None)
+    if theta_input is None or (isinstance(theta_input, float) and theta_input == 345.0):
+        try:
+            t_str = input("解析対象の等温位面 [K] (Enter: 345K / 数値指定 例: 300, 315, 320, 330, 345, 350) >> ").strip()
+            theta_target = float(t_str) if t_str else 345.0
+        except (KeyboardInterrupt, EOFError):
+            theta_target = 345.0
+        except ValueError:
+            print("入力値が無効なため、デフォルト値 345.0K を使用します。")
+            theta_target = 345.0
+    else:
+        theta_target = float(theta_input)
+
+    print(f"\n以下の設定で処理を開始します。")
+    print(f"  初期時刻  : {'最新' if not user_input else user_input} UTC")
+    print(f"  等温位面  : {theta_target:g} K")
+
+    try:
+        confirm = input("続行するには Enter を押してください。中止する場合は 'n' を入力してください >> ").strip().lower()
+        if confirm == 'n':
+            print("処理が中止されました。")
+            sys.exit(0)
+    except KeyboardInterrupt:
+        print("\n操作がキャンセルされました。")
+        sys.exit(0)
+
+    try:
+        rel_path, init_ts, target_files = JMAUtils.get_remote_url_info(user_input, model_type="MSM", pattern=FILENAME_PATTERN, verify_ssl=False)
+
+        raw_files = []
+        for fname in target_files:
+            m = re.search(FILENAME_PATTERN, fname)
+            if m:
+                raw_files.append((m.group(0), m.group(1), int(m.group(2)), int(m.group(3))))
+        available_files = sorted(list(set(raw_files)), key=lambda x: x[2])
+
+        if not available_files:
+            raise ValueError("No files found.")
+        print(f"初期時刻 {init_ts}: {len(available_files)} 個のファイルを順番に処理します。")
+
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        theta_tag = f"{int(theta_target)}K" if theta_target.is_integer() else f"{theta_target}K"
+        temp_dir = os.path.join(os.path.dirname(script_dir), "02_jpeg", f"MSM_Isentropic_{theta_tag}_PV_Pressure_forecast")
+        video_dir = os.path.join(os.path.dirname(script_dir), "03_MP4", f"MSM_Isentropic_PV_Pressure_forecast")
+        if os.path.exists(temp_dir):
+            shutil.rmtree(temp_dir, ignore_errors=True)
+        os.makedirs(temp_dir, exist_ok=True)
+        os.makedirs(video_dir, exist_ok=True)
+        os.makedirs("data_msm", exist_ok=True)
+
+        for f_info in available_files:
+            fname, _, fh_start, fh_end = f_info
+
+            url = f"{BASE_URL}{rel_path}/{fname}"
+            grib_path = JMAUtils.download_file(url, f"data_msm/{fname}", verify_ssl=False)
+
+            try:
+                with xr.open_dataset(grib_path, engine="cfgrib", backend_kwargs={'filter_by_keys': {'typeOfLevel': 'isobaricInhPa', 'shortName': 't'}}) as ds_check:
+                    actual_steps = ds_check.sizes.get('step', 1)
+            except Exception:
+                actual_steps = 1
+
+            for start_idx in range(0, actual_steps):
+                end_idx = start_idx + 1
+
+                worker_cmd = [
+                    sys.executable, __file__,
+                    "--worker",
+                    "--fname", fname,
+                    "--init_ts", init_ts,
+                    "--rel_path", rel_path,
+                    "--temp_dir", temp_dir,
+                    "--theta", str(theta_target),
+                    "--step_start", str(start_idx),
+                    "--step_end", str(end_idx)
+                ]
+                subprocess.run(worker_cmd, check=True)
+
+            if grib_path.exists():
+                try:
+                    time.sleep(0.5)
+                    grib_path.unlink()
+                    JMAUtils.cleanup_idx(grib_path)
+                except Exception:
+                    pass
+
+        png_list = sorted(glob.glob(os.path.join(temp_dir, "*.png")))
+        if png_list:
+            out_video = os.path.join(video_dir, f"{init_ts}_MSM_Isentropic_{theta_tag}_PV_Pressure.mp4")
+            print(f"\nCreating video: {out_video}")
+            JMAUtils.make_video(png_list, out_video, fps=3)
+
+            print(f"\n完了: {out_video}")
+            delete_confirm = input(f"ステップ画像 ({temp_dir}) を削除しますか？ (y/n): ").strip().lower()
+            if delete_confirm == 'y':
+                shutil.rmtree(temp_dir, ignore_errors=True)
+                print("削除しました。")
+
+    except KeyboardInterrupt:
+        print("\n\nOperation cancelled by user (KeyboardInterrupt). Cleaning up...")
+        sys.exit(0)
+    except Exception as e:
+        print(f"Error: {e}")
+        import traceback
+        traceback.print_exc()
+    finally:
+        shutil.rmtree("data_msm", ignore_errors=True)
+
+if __name__ == "__main__":
+    main()
+
+

@@ -1,0 +1,1782 @@
+{
+  "version": 1,
+  "total_count": 75,
+  "msm_count": 58,
+  "gsm_count": 17,
+  "categories": [
+    "上層 (250-400hPa)",
+    "中層 (500-700hPa)",
+    "下層 (850-925hPa)",
+    "寒気質量フラックス",
+    "等温位面・圏界面",
+    "断面図・エマグラム",
+    "地点クローズアップ",
+    "JPCZ・降雪",
+    "地上要素"
+  ],
+  "presets": [
+    {
+      "id": "preset_jpcz_winter",
+      "name": "❄️ 冬型・JPCZ監視セット",
+      "description": "JPCZ降雪2パネル(全国) ＋ MSM 850hPa相当温位 ＋ MSM 500hPa高度・気温",
+      "scripts": [
+        "MSM_Snowfall_JPCZ_forecast.py",
+        "MSM_850hPa_Theta-e_Wind_forecast.py",
+        "MSM_500hPa_GH_Temp_Wind_forecast.py"
+      ]
+    },
+    {
+      "id": "preset_heavy_rain",
+      "name": "🌧️ 大雨・水蒸気流入セット",
+      "description": "鉛直積算水蒸気フラックス(VIWVF) ＋ 850hPa相当温位 ＋ 地上降水・風",
+      "scripts": [
+        "MSM_VIWVF_forecast.py",
+        "MSM_850hPa_Theta-e_Wind_forecast.py",
+        "MSM_Surface_Precip_Wind_forecast.py"
+      ]
+    },
+    {
+      "id": "preset_synoptic_gsm",
+      "name": "🌏 GSM 総観場セット (長期)",
+      "description": "GSM 300hPaジェット ＋ 500hPa高度・渦度 ＋ 850hPa気温・上昇流 ＋ 地上降水",
+      "scripts": [
+        "GSM_300hPa_GH_Temp_Wind_forecast.py",
+        "GSM_500hPa_GH_Vort_forecast.py",
+        "GSM_850hPa_Temp_Wind_700hPa_P-VEL_forecast.py",
+        "GSM_Surface_Precip_Wind_forecast.py"
+      ]
+    },
+    {
+      "id": "preset_point_emagram",
+      "name": "📍 地点断面＆エマグラム",
+      "description": "指定地点の時系列鉛直断面＆エマグラム (標準 ＋ 相対湿度RH)",
+      "scripts": [
+        "MSM_Point_CrossSection_Temp_Theta-e_Wind_Emagram_forecast.py",
+        "MSM_Point_CrossSection_Temp_Theta-e_Wind_RH_Emagram_forecast.py"
+      ]
+    }
+  ],
+  "cities": [
+    {
+      "name": "デフォルト (明石/標準 35.0N, 135.0E)",
+      "lat": "",
+      "lon": ""
+    },
+    {
+      "name": "札幌 (43.06N, 141.35E)",
+      "lat": "43.06",
+      "lon": "141.35"
+    },
+    {
+      "name": "青森 (40.82N, 140.74E)",
+      "lat": "40.82",
+      "lon": "140.74"
+    },
+    {
+      "name": "仙台 (38.27N, 140.87E)",
+      "lat": "38.27",
+      "lon": "140.87"
+    },
+    {
+      "name": "新潟 (37.91N, 139.02E)",
+      "lat": "37.91",
+      "lon": "139.02"
+    },
+    {
+      "name": "金沢 (36.56N, 136.66E)",
+      "lat": "36.56",
+      "lon": "136.66"
+    },
+    {
+      "name": "福井 (36.06N, 136.22E)",
+      "lat": "36.06",
+      "lon": "136.22"
+    },
+    {
+      "name": "長野 (36.65N, 138.18E)",
+      "lat": "36.65",
+      "lon": "138.18"
+    },
+    {
+      "name": "東京 (35.69N, 139.69E)",
+      "lat": "35.69",
+      "lon": "139.69"
+    },
+    {
+      "name": "名古屋 (35.17N, 136.91E)",
+      "lat": "35.17",
+      "lon": "136.91"
+    },
+    {
+      "name": "京都 (35.01N, 135.77E)",
+      "lat": "35.01",
+      "lon": "135.77"
+    },
+    {
+      "name": "大阪 (34.69N, 135.50E)",
+      "lat": "34.69",
+      "lon": "135.50"
+    },
+    {
+      "name": "米子・松江 (35.47N, 133.05E)",
+      "lat": "35.47",
+      "lon": "133.05"
+    },
+    {
+      "name": "広島 (34.40N, 132.46E)",
+      "lat": "34.40",
+      "lon": "132.46"
+    },
+    {
+      "name": "高知 (33.56N, 133.53E)",
+      "lat": "33.56",
+      "lon": "133.53"
+    },
+    {
+      "name": "福岡 (33.59N, 130.40E)",
+      "lat": "33.59",
+      "lon": "130.40"
+    },
+    {
+      "name": "鹿児島 (31.56N, 130.56E)",
+      "lat": "31.56",
+      "lon": "130.56"
+    },
+    {
+      "name": "那覇 (26.21N, 127.68E)",
+      "lat": "26.21",
+      "lon": "127.68"
+    }
+  ],
+  "scripts": [
+    {
+      "filename": "MSM_250hPa_GH_Temp_Wind_forecast.py",
+      "id": "MSM_250hPa_GH_Temp_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "上層 (250-400hPa)",
+      "title": "250hPa 高度・気温・風 (ジェット気流)",
+      "short_title": "250hPa 高度・気温・風 (ジェット気流)",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_250hpa_gh_temp_wind_forecast.py msm 全国 上層 (250-400hpa) 250hpa 高度・気温・風 (ジェット気流)"
+    },
+    {
+      "filename": "MSM_300hPa_GH_Temp_Wind_forecast.py",
+      "id": "MSM_300hPa_GH_Temp_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "上層 (250-400hPa)",
+      "title": "300hPa 高度・気温・風 (ジェット気流)",
+      "short_title": "300hPa 高度・気温・風 (ジェット気流)",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_300hpa_gh_temp_wind_forecast.py msm 全国 上層 (250-400hpa) 300hpa 高度・気温・風 (ジェット気流)"
+    },
+    {
+      "filename": "MSM_400hPa_GH_Temp_Wind_forecast.py",
+      "id": "MSM_400hPa_GH_Temp_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "上層 (250-400hPa)",
+      "title": "400hPa 高度・気温・風",
+      "short_title": "400hPa 高度・気温・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_400hpa_gh_temp_wind_forecast.py msm 全国 上層 (250-400hpa) 400hpa 高度・気温・風"
+    },
+    {
+      "filename": "MSM_500hPa_GH_Temp_Wind_forecast.py",
+      "id": "MSM_500hPa_GH_Temp_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "中層 (500-700hPa)",
+      "title": "500hPa 高度・気温・風",
+      "short_title": "500hPa 高度・気温・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_500hpa_gh_temp_wind_forecast.py msm 全国 中層 (500-700hpa) 500hpa 高度・気温・風"
+    },
+    {
+      "filename": "MSM_500hPa_GH_Vort_forecast.py",
+      "id": "MSM_500hPa_GH_Vort_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "中層 (500-700hPa)",
+      "title": "500hPa 高度・渦度",
+      "short_title": "500hPa 高度・渦度",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_500hpa_gh_vort_forecast.py msm 全国 中層 (500-700hpa) 500hpa 高度・渦度"
+    },
+    {
+      "filename": "MSM_500hPa_T_700hPa_T-Td_forecast.py",
+      "id": "MSM_500hPa_T_700hPa_T-Td_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "中層 (500-700hPa)",
+      "title": "500hPa 気温 ＆ 700hPa 湿数 (T-Td)",
+      "short_title": "500hPa 気温 ＆ 700hPa 湿数 (T-Td)",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_500hpa_t_700hpa_t-td_forecast.py msm 全国 中層 (500-700hpa) 500hpa 気温 ＆ 700hpa 湿数 (t-td)"
+    },
+    {
+      "filename": "MSM_850hPa_GH_Temp_Wind_forecast.py",
+      "id": "MSM_850hPa_GH_Temp_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "下層 (850-925hPa)",
+      "title": "850hPa 高度・気温・風",
+      "short_title": "850hPa 高度・気温・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_850hpa_gh_temp_wind_forecast.py msm 全国 下層 (850-925hpa) 850hpa 高度・気温・風"
+    },
+    {
+      "filename": "MSM_850hPa_TFP_Fronts_Wind_ChubuKanto_forecast.py",
+      "id": "MSM_850hPa_TFP_Fronts_Wind_ChubuKanto_forecast",
+      "model": "MSM",
+      "region": "中部・関東",
+      "category": "下層 (850-925hPa)",
+      "title": "[中部・関東] 850hPa 前線解析 (TFP)・風",
+      "short_title": "850hPa 前線解析 (TFP)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_850hpa_tfp_fronts_wind_chubukanto_forecast.py msm 中部・関東 下層 (850-925hpa) 850hpa 前線解析 (tfp)・風"
+    },
+    {
+      "filename": "MSM_850hPa_TFP_Fronts_Wind_forecast.py",
+      "id": "MSM_850hPa_TFP_Fronts_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "下層 (850-925hPa)",
+      "title": "850hPa 前線解析 (TFP)・風",
+      "short_title": "850hPa 前線解析 (TFP)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_850hpa_tfp_fronts_wind_forecast.py msm 全国 下層 (850-925hpa) 850hpa 前線解析 (tfp)・風"
+    },
+    {
+      "filename": "MSM_850hPa_Temp_Wind_700hPa_P-VEL_ChubuKanto_forecast.py",
+      "id": "MSM_850hPa_Temp_Wind_700hPa_P-VEL_ChubuKanto_forecast",
+      "model": "MSM",
+      "region": "中部・関東",
+      "category": "下層 (850-925hPa)",
+      "title": "[中部・関東] 850hPa 気温・風 ＆ 700hPa 上昇流 (ω)",
+      "short_title": "850hPa 気温・風 ＆ 700hPa 上昇流 (ω)",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_850hpa_temp_wind_700hpa_p-vel_chubukanto_forecast.py msm 中部・関東 下層 (850-925hpa) 850hpa 気温・風 ＆ 700hpa 上昇流 (ω)"
+    },
+    {
+      "filename": "MSM_850hPa_Temp_Wind_700hPa_P-VEL_forecast.py",
+      "id": "MSM_850hPa_Temp_Wind_700hPa_P-VEL_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "下層 (850-925hPa)",
+      "title": "850hPa 気温・風 ＆ 700hPa 上昇流 (ω)",
+      "short_title": "850hPa 気温・風 ＆ 700hPa 上昇流 (ω)",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_850hpa_temp_wind_700hpa_p-vel_forecast.py msm 全国 下層 (850-925hpa) 850hpa 気温・風 ＆ 700hpa 上昇流 (ω)"
+    },
+    {
+      "filename": "MSM_850hPa_Theta-e_Wind_ChubuKanto_forecast.py",
+      "id": "MSM_850hPa_Theta-e_Wind_ChubuKanto_forecast",
+      "model": "MSM",
+      "region": "中部・関東",
+      "category": "下層 (850-925hPa)",
+      "title": "[中部・関東] 850hPa 相当温位 (θe)・風",
+      "short_title": "850hPa 相当温位 (θe)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_850hpa_theta-e_wind_chubukanto_forecast.py msm 中部・関東 下層 (850-925hpa) 850hpa 相当温位 (θe)・風"
+    },
+    {
+      "filename": "MSM_850hPa_Theta-e_Wind_ChugokuShikoku_forecast.py",
+      "id": "MSM_850hPa_Theta-e_Wind_ChugokuShikoku_forecast",
+      "model": "MSM",
+      "region": "中国・四国",
+      "category": "下層 (850-925hPa)",
+      "title": "[中国・四国] 850hPa 相当温位 (θe)・風",
+      "short_title": "850hPa 相当温位 (θe)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_850hpa_theta-e_wind_chugokushikoku_forecast.py msm 中国・四国 下層 (850-925hpa) 850hpa 相当温位 (θe)・風"
+    },
+    {
+      "filename": "MSM_850hPa_Theta-e_Wind_KinkiChubu_forecast.py",
+      "id": "MSM_850hPa_Theta-e_Wind_KinkiChubu_forecast",
+      "model": "MSM",
+      "region": "近畿・中部",
+      "category": "下層 (850-925hPa)",
+      "title": "[近畿・中部] 850hPa 相当温位 (θe)・風",
+      "short_title": "850hPa 相当温位 (θe)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_850hpa_theta-e_wind_kinkichubu_forecast.py msm 近畿・中部 下層 (850-925hpa) 850hpa 相当温位 (θe)・風"
+    },
+    {
+      "filename": "MSM_850hPa_Theta-e_Wind_forecast.py",
+      "id": "MSM_850hPa_Theta-e_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "下層 (850-925hPa)",
+      "title": "850hPa 相当温位 (θe)・風",
+      "short_title": "850hPa 相当温位 (θe)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_850hpa_theta-e_wind_forecast.py msm 全国 下層 (850-925hpa) 850hpa 相当温位 (θe)・風"
+    },
+    {
+      "filename": "MSM_850hPa_WVFlux_Wind_ChubuKanto_forecast.py",
+      "id": "MSM_850hPa_WVFlux_Wind_ChubuKanto_forecast",
+      "model": "MSM",
+      "region": "中部・関東",
+      "category": "下層 (850-925hPa)",
+      "title": "[中部・関東] 850hPa 水蒸気フラックス・風",
+      "short_title": "850hPa 水蒸気フラックス・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_850hpa_wvflux_wind_chubukanto_forecast.py msm 中部・関東 下層 (850-925hpa) 850hpa 水蒸気フラックス・風"
+    },
+    {
+      "filename": "MSM_850hPa_WVFlux_Wind_forecast.py",
+      "id": "MSM_850hPa_WVFlux_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "下層 (850-925hPa)",
+      "title": "850hPa 水蒸気フラックス・風",
+      "short_title": "850hPa 水蒸気フラックス・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_850hpa_wvflux_wind_forecast.py msm 全国 下層 (850-925hpa) 850hpa 水蒸気フラックス・風"
+    },
+    {
+      "filename": "MSM_925hPa_TFP_Fronts_Wind_ChubuKanto_forecast.py",
+      "id": "MSM_925hPa_TFP_Fronts_Wind_ChubuKanto_forecast",
+      "model": "MSM",
+      "region": "中部・関東",
+      "category": "下層 (850-925hPa)",
+      "title": "[中部・関東] 925hPa 前線解析 (TFP)・風",
+      "short_title": "925hPa 前線解析 (TFP)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_925hpa_tfp_fronts_wind_chubukanto_forecast.py msm 中部・関東 下層 (850-925hpa) 925hpa 前線解析 (tfp)・風"
+    },
+    {
+      "filename": "MSM_925hPa_TFP_Fronts_Wind_forecast.py",
+      "id": "MSM_925hPa_TFP_Fronts_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "下層 (850-925hPa)",
+      "title": "925hPa 前線解析 (TFP)・風",
+      "short_title": "925hPa 前線解析 (TFP)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_925hpa_tfp_fronts_wind_forecast.py msm 全国 下層 (850-925hpa) 925hpa 前線解析 (tfp)・風"
+    },
+    {
+      "filename": "MSM_925hPa_Theta-e_Wind_ChubuKanto_forecast.py",
+      "id": "MSM_925hPa_Theta-e_Wind_ChubuKanto_forecast",
+      "model": "MSM",
+      "region": "中部・関東",
+      "category": "下層 (850-925hPa)",
+      "title": "[中部・関東] 925hPa 相当温位 (θe)・風",
+      "short_title": "925hPa 相当温位 (θe)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_925hpa_theta-e_wind_chubukanto_forecast.py msm 中部・関東 下層 (850-925hpa) 925hpa 相当温位 (θe)・風"
+    },
+    {
+      "filename": "MSM_925hPa_Theta-e_Wind_KinkiChubu_forecast.py",
+      "id": "MSM_925hPa_Theta-e_Wind_KinkiChubu_forecast",
+      "model": "MSM",
+      "region": "近畿・中部",
+      "category": "下層 (850-925hPa)",
+      "title": "[近畿・中部] 925hPa 相当温位 (θe)・風",
+      "short_title": "925hPa 相当温位 (θe)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_925hpa_theta-e_wind_kinkichubu_forecast.py msm 近畿・中部 下層 (850-925hpa) 925hpa 相当温位 (θe)・風"
+    },
+    {
+      "filename": "MSM_925hPa_Theta-e_Wind_forecast.py",
+      "id": "MSM_925hPa_Theta-e_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "下層 (850-925hPa)",
+      "title": "925hPa 相当温位 (θe)・風",
+      "short_title": "925hPa 相当温位 (θe)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_925hpa_theta-e_wind_forecast.py msm 全国 下層 (850-925hpa) 925hpa 相当温位 (θe)・風"
+    },
+    {
+      "filename": "MSM_Cold_Air_Mass_Flux_ChubuKanto_forecast.py",
+      "id": "MSM_Cold_Air_Mass_Flux_ChubuKanto_forecast",
+      "model": "MSM",
+      "region": "中部・関東",
+      "category": "寒気質量フラックス",
+      "title": "[中部・関東] 寒気質量フラックス解析",
+      "short_title": "寒気質量フラックス解析",
+      "params": [
+        "theta"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_cold_air_mass_flux_chubukanto_forecast.py msm 中部・関東 寒気質量フラックス 寒気質量フラックス解析"
+    },
+    {
+      "filename": "MSM_Cold_Air_Mass_Flux_ChugokuShikoku_forecast.py",
+      "id": "MSM_Cold_Air_Mass_Flux_ChugokuShikoku_forecast",
+      "model": "MSM",
+      "region": "中国・四国",
+      "category": "寒気質量フラックス",
+      "title": "[中国・四国] 寒気質量フラックス解析",
+      "short_title": "寒気質量フラックス解析",
+      "params": [
+        "theta"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_cold_air_mass_flux_chugokushikoku_forecast.py msm 中国・四国 寒気質量フラックス 寒気質量フラックス解析"
+    },
+    {
+      "filename": "MSM_Cold_Air_Mass_Flux_KinkiChubu_forecast.py",
+      "id": "MSM_Cold_Air_Mass_Flux_KinkiChubu_forecast",
+      "model": "MSM",
+      "region": "近畿・中部",
+      "category": "寒気質量フラックス",
+      "title": "[近畿・中部] 寒気質量フラックス解析",
+      "short_title": "寒気質量フラックス解析",
+      "params": [
+        "theta"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_cold_air_mass_flux_kinkichubu_forecast.py msm 近畿・中部 寒気質量フラックス 寒気質量フラックス解析"
+    },
+    {
+      "filename": "MSM_Cold_Air_Mass_Flux_forecast.py",
+      "id": "MSM_Cold_Air_Mass_Flux_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "寒気質量フラックス",
+      "title": "寒気質量フラックス解析",
+      "short_title": "寒気質量フラックス解析",
+      "params": [
+        "theta"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_cold_air_mass_flux_forecast.py msm 全国 寒気質量フラックス 寒気質量フラックス解析"
+    },
+    {
+      "filename": "MSM_Dynamic_Tropopause_PVU2.0_forecast.py",
+      "id": "MSM_Dynamic_Tropopause_PVU2.0_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "等温位面・圏界面",
+      "title": "動力学的圏界面 (2.0 PVU) 解析",
+      "short_title": "動力学的圏界面 (2.0 PVU) 解析",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_dynamic_tropopause_pvu2.0_forecast.py msm 全国 等温位面・圏界面 動力学的圏界面 (2.0 pvu) 解析"
+    },
+    {
+      "filename": "MSM_Isentropic_PV_Pressure_forecast.py",
+      "id": "MSM_Isentropic_PV_Pressure_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "等温位面・圏界面",
+      "title": "等温位面 渦位 (PV)・気圧",
+      "short_title": "等温位面 渦位 (PV)・気圧",
+      "params": [
+        "theta"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_isentropic_pv_pressure_forecast.py msm 全国 等温位面・圏界面 等温位面 渦位 (pv)・気圧"
+    },
+    {
+      "filename": "MSM_Isentropic_SpecHum_Pressure_forecast.py",
+      "id": "MSM_Isentropic_SpecHum_Pressure_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "等温位面・圏界面",
+      "title": "等温位面 比湿・気圧",
+      "short_title": "等温位面 比湿・気圧",
+      "params": [
+        "theta"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_isentropic_spechum_pressure_forecast.py msm 全国 等温位面・圏界面 等温位面 比湿・気圧"
+    },
+    {
+      "filename": "MSM_Isentropic_Theta-e_PV_Pressure_forecast.py",
+      "id": "MSM_Isentropic_Theta-e_PV_Pressure_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "等温位面・圏界面",
+      "title": "等相当温位面 渦位 (PV)・気圧",
+      "short_title": "等相当温位面 渦位 (PV)・気圧",
+      "params": [
+        "theta",
+        "search_dir"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_isentropic_theta-e_pv_pressure_forecast.py msm 全国 等温位面・圏界面 等相当温位面 渦位 (pv)・気圧"
+    },
+    {
+      "filename": "MSM_Isentropic_Theta-e_SpecHum_Pressure_forecast.py",
+      "id": "MSM_Isentropic_Theta-e_SpecHum_Pressure_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "等温位面・圏界面",
+      "title": "等相当温位面 比湿・気圧",
+      "short_title": "等相当温位面 比湿・気圧",
+      "params": [
+        "theta",
+        "search_dir"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_isentropic_theta-e_spechum_pressure_forecast.py msm 全国 等温位面・圏界面 等相当温位面 比湿・気圧"
+    },
+    {
+      "filename": "MSM_Meridional_CrossSection_Temp_Theta-e_Wind_UpdraftHatch_forecast.py",
+      "id": "MSM_Meridional_CrossSection_Temp_Theta-e_Wind_UpdraftHatch_forecast",
+      "model": "MSM",
+      "region": "経度断面",
+      "category": "断面図・エマグラム",
+      "title": "南北鉛直断面 (気温・θe・風・上昇流ハッチ)",
+      "short_title": "南北鉛直断面 (気温・θe・風・上昇流ハッチ)",
+      "params": [
+        "lon"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_meridional_crosssection_temp_theta-e_wind_updrafthatch_forecast.py msm 経度断面 断面図・エマグラム 南北鉛直断面 (気温・θe・風・上昇流ハッチ)"
+    },
+    {
+      "filename": "MSM_Meridional_CrossSection_Temp_Theta-e_Wind_forecast.py",
+      "id": "MSM_Meridional_CrossSection_Temp_Theta-e_Wind_forecast",
+      "model": "MSM",
+      "region": "経度断面",
+      "category": "断面図・エマグラム",
+      "title": "南北鉛直断面 (気温・相当温位・風)",
+      "short_title": "南北鉛直断面 (気温・相当温位・風)",
+      "params": [
+        "lon"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_meridional_crosssection_temp_theta-e_wind_forecast.py msm 経度断面 断面図・エマグラム 南北鉛直断面 (気温・相当温位・風)"
+    },
+    {
+      "filename": "MSM_Meridional_CrossSection_Temp_Theta_Wind_forecast.py",
+      "id": "MSM_Meridional_CrossSection_Temp_Theta_Wind_forecast",
+      "model": "MSM",
+      "region": "経度断面",
+      "category": "断面図・エマグラム",
+      "title": "南北鉛直断面 (気温・温位・風)",
+      "short_title": "南北鉛直断面 (気温・温位・風)",
+      "params": [
+        "lon"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_meridional_crosssection_temp_theta_wind_forecast.py msm 経度断面 断面図・エマグラム 南北鉛直断面 (気温・温位・風)"
+    },
+    {
+      "filename": "MSM_Point_CrossSection_Temp_Theta-e_Wind_Emagram_forecast.py",
+      "id": "MSM_Point_CrossSection_Temp_Theta-e_Wind_Emagram_forecast",
+      "model": "MSM",
+      "region": "地点指定",
+      "category": "断面図・エマグラム",
+      "title": "地点時系列断面 ＆ エマグラム (標準)",
+      "short_title": "地点時系列断面 ＆ エマグラム (標準)",
+      "params": [
+        "lat",
+        "lon"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_point_crosssection_temp_theta-e_wind_emagram_forecast.py msm 地点指定 断面図・エマグラム 地点時系列断面 ＆ エマグラム (標準)"
+    },
+    {
+      "filename": "MSM_Point_CrossSection_Temp_Theta-e_Wind_PVU_Emagram_forecast.py",
+      "id": "MSM_Point_CrossSection_Temp_Theta-e_Wind_PVU_Emagram_forecast",
+      "model": "MSM",
+      "region": "地点指定",
+      "category": "断面図・エマグラム",
+      "title": "地点時系列断面 ＆ エマグラム (渦位PVU)",
+      "short_title": "地点時系列断面 ＆ エマグラム (渦位PVU)",
+      "params": [
+        "lat",
+        "lon"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_point_crosssection_temp_theta-e_wind_pvu_emagram_forecast.py msm 地点指定 断面図・エマグラム 地点時系列断面 ＆ エマグラム (渦位pvu)"
+    },
+    {
+      "filename": "MSM_Point_CrossSection_Temp_Theta-e_Wind_RH_Emagram_forecast.py",
+      "id": "MSM_Point_CrossSection_Temp_Theta-e_Wind_RH_Emagram_forecast",
+      "model": "MSM",
+      "region": "地点指定",
+      "category": "断面図・エマグラム",
+      "title": "地点時系列断面 ＆ エマグラム (相対湿度RH)",
+      "short_title": "地点時系列断面 ＆ エマグラム (相対湿度RH)",
+      "params": [
+        "lat",
+        "lon"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_point_crosssection_temp_theta-e_wind_rh_emagram_forecast.py msm 地点指定 断面図・エマグラム 地点時系列断面 ＆ エマグラム (相対湿度rh)"
+    },
+    {
+      "filename": "MSM_Point_CrossSection_Temp_Theta-e_Wind_UpdraftHatch_Emagram_forecast.py",
+      "id": "MSM_Point_CrossSection_Temp_Theta-e_Wind_UpdraftHatch_Emagram_forecast",
+      "model": "MSM",
+      "region": "地点指定",
+      "category": "断面図・エマグラム",
+      "title": "地点時系列断面 ＆ エマグラム (上昇流)",
+      "short_title": "地点時系列断面 ＆ エマグラム (上昇流)",
+      "params": [
+        "lat",
+        "lon"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_point_crosssection_temp_theta-e_wind_updrafthatch_emagram_forecast.py msm 地点指定 断面図・エマグラム 地点時系列断面 ＆ エマグラム (上昇流)"
+    },
+    {
+      "filename": "MSM_Point_CrossSection_Temp_Theta-e_Wind_Vort_Emagram_forecast.py",
+      "id": "MSM_Point_CrossSection_Temp_Theta-e_Wind_Vort_Emagram_forecast",
+      "model": "MSM",
+      "region": "地点指定",
+      "category": "断面図・エマグラム",
+      "title": "地点時系列断面 ＆ エマグラム (渦度)",
+      "short_title": "地点時系列断面 ＆ エマグラム (渦度)",
+      "params": [
+        "lat",
+        "lon"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_point_crosssection_temp_theta-e_wind_vort_emagram_forecast.py msm 地点指定 断面図・エマグラム 地点時系列断面 ＆ エマグラム (渦度)"
+    },
+    {
+      "filename": "MSM_Point_Vorticity_Map_forecast.py",
+      "id": "MSM_Point_Vorticity_Map_forecast",
+      "model": "MSM",
+      "region": "地点指定",
+      "category": "地点クローズアップ",
+      "title": "地点中心 渦度・高度クローズアップ図",
+      "short_title": "地点中心 渦度・高度クローズアップ図",
+      "params": [
+        "lat",
+        "lon",
+        "level_hpa"
+      ],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_point_vorticity_map_forecast.py msm 地点指定 地点クローズアップ 地点中心 渦度・高度クローズアップ図"
+    },
+    {
+      "filename": "MSM_Snowfall_JPCZ_ChubuKanto_forecast.py",
+      "id": "MSM_Snowfall_JPCZ_ChubuKanto_forecast",
+      "model": "MSM",
+      "region": "中部・関東",
+      "category": "JPCZ・降雪",
+      "title": "[中部・関東] JPCZ・降雪・地上Tw・上空寒気 2パネル解析",
+      "short_title": "JPCZ・降雪・地上Tw・上空寒気 2パネル解析",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_snowfall_jpcz_chubukanto_forecast.py msm 中部・関東 jpcz・降雪 jpcz・降雪・地上tw・上空寒気 2パネル解析"
+    },
+    {
+      "filename": "MSM_Snowfall_JPCZ_ChugokuShikoku_forecast.py",
+      "id": "MSM_Snowfall_JPCZ_ChugokuShikoku_forecast",
+      "model": "MSM",
+      "region": "中国・四国",
+      "category": "JPCZ・降雪",
+      "title": "[中国・四国] JPCZ・降雪・地上Tw・上空寒気 2パネル解析",
+      "short_title": "JPCZ・降雪・地上Tw・上空寒気 2パネル解析",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_snowfall_jpcz_chugokushikoku_forecast.py msm 中国・四国 jpcz・降雪 jpcz・降雪・地上tw・上空寒気 2パネル解析"
+    },
+    {
+      "filename": "MSM_Snowfall_JPCZ_KinkiChubu_forecast.py",
+      "id": "MSM_Snowfall_JPCZ_KinkiChubu_forecast",
+      "model": "MSM",
+      "region": "近畿・中部",
+      "category": "JPCZ・降雪",
+      "title": "[近畿・中部] JPCZ・降雪・地上Tw・上空寒気 2パネル解析",
+      "short_title": "JPCZ・降雪・地上Tw・上空寒気 2パネル解析",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_snowfall_jpcz_kinkichubu_forecast.py msm 近畿・中部 jpcz・降雪 jpcz・降雪・地上tw・上空寒気 2パネル解析"
+    },
+    {
+      "filename": "MSM_Snowfall_JPCZ_forecast.py",
+      "id": "MSM_Snowfall_JPCZ_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "JPCZ・降雪",
+      "title": "JPCZ・降雪・地上Tw・上空寒気 2パネル解析",
+      "short_title": "JPCZ・降雪・地上Tw・上空寒気 2パネル解析",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_snowfall_jpcz_forecast.py msm 全国 jpcz・降雪 jpcz・降雪・地上tw・上空寒気 2パネル解析"
+    },
+    {
+      "filename": "MSM_Surface_MixRatio_Wind_ChubuKanto_forecast.py",
+      "id": "MSM_Surface_MixRatio_Wind_ChubuKanto_forecast",
+      "model": "MSM",
+      "region": "中部・関東",
+      "category": "地上要素",
+      "title": "[中部・関東] 地上 混合比・風",
+      "short_title": "地上 混合比・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_surface_mixratio_wind_chubukanto_forecast.py msm 中部・関東 地上要素 地上 混合比・風"
+    },
+    {
+      "filename": "MSM_Surface_MixRatio_Wind_forecast.py",
+      "id": "MSM_Surface_MixRatio_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "地上要素",
+      "title": "地上 混合比・風",
+      "short_title": "地上 混合比・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_surface_mixratio_wind_forecast.py msm 全国 地上要素 地上 混合比・風"
+    },
+    {
+      "filename": "MSM_Surface_PWAT_Wind_ChubuKanto_forecast.py",
+      "id": "MSM_Surface_PWAT_Wind_ChubuKanto_forecast",
+      "model": "MSM",
+      "region": "中部・関東",
+      "category": "地上要素",
+      "title": "[中部・関東] 可降水量 (PWAT)・地上風",
+      "short_title": "可降水量 (PWAT)・地上風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_surface_pwat_wind_chubukanto_forecast.py msm 中部・関東 地上要素 可降水量 (pwat)・地上風"
+    },
+    {
+      "filename": "MSM_Surface_PWAT_Wind_forecast.py",
+      "id": "MSM_Surface_PWAT_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "地上要素",
+      "title": "可降水量 (PWAT)・地上風",
+      "short_title": "可降水量 (PWAT)・地上風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_surface_pwat_wind_forecast.py msm 全国 地上要素 可降水量 (pwat)・地上風"
+    },
+    {
+      "filename": "MSM_Surface_Precip_Wind_ChubuKanto_forecast.py",
+      "id": "MSM_Surface_Precip_Wind_ChubuKanto_forecast",
+      "model": "MSM",
+      "region": "中部・関東",
+      "category": "地上要素",
+      "title": "[中部・関東] 地上 降水量・風",
+      "short_title": "地上 降水量・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_surface_precip_wind_chubukanto_forecast.py msm 中部・関東 地上要素 地上 降水量・風"
+    },
+    {
+      "filename": "MSM_Surface_Precip_Wind_forecast.py",
+      "id": "MSM_Surface_Precip_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "地上要素",
+      "title": "地上 降水量・風",
+      "short_title": "地上 降水量・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_surface_precip_wind_forecast.py msm 全国 地上要素 地上 降水量・風"
+    },
+    {
+      "filename": "MSM_Surface_Temp_Wind_ChubuKanto_forecast.py",
+      "id": "MSM_Surface_Temp_Wind_ChubuKanto_forecast",
+      "model": "MSM",
+      "region": "中部・関東",
+      "category": "地上要素",
+      "title": "[中部・関東] 地上 気温・風",
+      "short_title": "地上 気温・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_surface_temp_wind_chubukanto_forecast.py msm 中部・関東 地上要素 地上 気温・風"
+    },
+    {
+      "filename": "MSM_Surface_Temp_Wind_forecast.py",
+      "id": "MSM_Surface_Temp_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "地上要素",
+      "title": "地上 気温・風",
+      "short_title": "地上 気温・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_surface_temp_wind_forecast.py msm 全国 地上要素 地上 気温・風"
+    },
+    {
+      "filename": "MSM_Surface_Theta-e_Wind_ChubuKanto_forecast.py",
+      "id": "MSM_Surface_Theta-e_Wind_ChubuKanto_forecast",
+      "model": "MSM",
+      "region": "中部・関東",
+      "category": "地上要素",
+      "title": "[中部・関東] 地上 相当温位 (θe)・風",
+      "short_title": "地上 相当温位 (θe)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_surface_theta-e_wind_chubukanto_forecast.py msm 中部・関東 地上要素 地上 相当温位 (θe)・風"
+    },
+    {
+      "filename": "MSM_Surface_Theta-e_Wind_KinkiChubu_forecast.py",
+      "id": "MSM_Surface_Theta-e_Wind_KinkiChubu_forecast",
+      "model": "MSM",
+      "region": "近畿・中部",
+      "category": "地上要素",
+      "title": "[近畿・中部] 地上 相当温位 (θe)・風",
+      "short_title": "地上 相当温位 (θe)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_surface_theta-e_wind_kinkichubu_forecast.py msm 近畿・中部 地上要素 地上 相当温位 (θe)・風"
+    },
+    {
+      "filename": "MSM_Surface_Theta-e_Wind_forecast.py",
+      "id": "MSM_Surface_Theta-e_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "地上要素",
+      "title": "地上 相当温位 (θe)・風",
+      "short_title": "地上 相当温位 (θe)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_surface_theta-e_wind_forecast.py msm 全国 地上要素 地上 相当温位 (θe)・風"
+    },
+    {
+      "filename": "MSM_Surface_Theta_Wind_ChubuKanto_forecast.py",
+      "id": "MSM_Surface_Theta_Wind_ChubuKanto_forecast",
+      "model": "MSM",
+      "region": "中部・関東",
+      "category": "地上要素",
+      "title": "[中部・関東] 地上 温位 (θ)・風",
+      "short_title": "地上 温位 (θ)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_surface_theta_wind_chubukanto_forecast.py msm 中部・関東 地上要素 地上 温位 (θ)・風"
+    },
+    {
+      "filename": "MSM_Surface_Theta_Wind_forecast.py",
+      "id": "MSM_Surface_Theta_Wind_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "地上要素",
+      "title": "地上 温位 (θ)・風",
+      "short_title": "地上 温位 (θ)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_surface_theta_wind_forecast.py msm 全国 地上要素 地上 温位 (θ)・風"
+    },
+    {
+      "filename": "MSM_VIWVF_forecast.py",
+      "id": "MSM_VIWVF_forecast",
+      "model": "MSM",
+      "region": "全国",
+      "category": "下層 (850-925hPa)",
+      "title": "鉛直積算水蒸気フラックス (VIWVF)",
+      "short_title": "鉛直積算水蒸気フラックス (VIWVF)",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "default_max_ft": 78,
+      "search_text": "msm_viwvf_forecast.py msm 全国 下層 (850-925hpa) 鉛直積算水蒸気フラックス (viwvf)"
+    },
+    {
+      "filename": "GSM_250hPa_GH_Temp_Wind_forecast.py",
+      "id": "GSM_250hPa_GH_Temp_Wind_forecast",
+      "model": "GSM",
+      "region": "全国",
+      "category": "上層 (250-400hPa)",
+      "title": "250hPa 高度・気温・風 (ジェット気流)",
+      "short_title": "250hPa 高度・気温・風 (ジェット気流)",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_250hpa_gh_temp_wind_forecast.py gsm 全国 上層 (250-400hpa) 250hpa 高度・気温・風 (ジェット気流)"
+    },
+    {
+      "filename": "GSM_300hPa_GH_Temp_Wind_forecast.py",
+      "id": "GSM_300hPa_GH_Temp_Wind_forecast",
+      "model": "GSM",
+      "region": "全国",
+      "category": "上層 (250-400hPa)",
+      "title": "300hPa 高度・気温・風 (ジェット気流)",
+      "short_title": "300hPa 高度・気温・風 (ジェット気流)",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_300hpa_gh_temp_wind_forecast.py gsm 全国 上層 (250-400hpa) 300hpa 高度・気温・風 (ジェット気流)"
+    },
+    {
+      "filename": "GSM_400hPa_GH_Temp_Wind_forecast.py",
+      "id": "GSM_400hPa_GH_Temp_Wind_forecast",
+      "model": "GSM",
+      "region": "全国",
+      "category": "上層 (250-400hPa)",
+      "title": "400hPa 高度・気温・風",
+      "short_title": "400hPa 高度・気温・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_400hpa_gh_temp_wind_forecast.py gsm 全国 上層 (250-400hpa) 400hpa 高度・気温・風"
+    },
+    {
+      "filename": "GSM_500hPa_GH_Temp_Wind_NH_forecast.py",
+      "id": "GSM_500hPa_GH_Temp_Wind_NH_forecast",
+      "model": "GSM",
+      "region": "北半球",
+      "category": "中層 (500-700hPa)",
+      "title": "[北半球] 500hPa 高度・気温・風",
+      "short_title": "500hPa 高度・気温・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_500hpa_gh_temp_wind_nh_forecast.py gsm 北半球 中層 (500-700hpa) 500hpa 高度・気温・風"
+    },
+    {
+      "filename": "GSM_500hPa_GH_Temp_Wind_forecast.py",
+      "id": "GSM_500hPa_GH_Temp_Wind_forecast",
+      "model": "GSM",
+      "region": "全国",
+      "category": "中層 (500-700hPa)",
+      "title": "500hPa 高度・気温・風",
+      "short_title": "500hPa 高度・気温・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_500hpa_gh_temp_wind_forecast.py gsm 全国 中層 (500-700hpa) 500hpa 高度・気温・風"
+    },
+    {
+      "filename": "GSM_500hPa_GH_Vort_NH_forecast.py",
+      "id": "GSM_500hPa_GH_Vort_NH_forecast",
+      "model": "GSM",
+      "region": "北半球",
+      "category": "中層 (500-700hPa)",
+      "title": "[北半球] 500hPa 高度・渦度",
+      "short_title": "500hPa 高度・渦度",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_500hpa_gh_vort_nh_forecast.py gsm 北半球 中層 (500-700hpa) 500hpa 高度・渦度"
+    },
+    {
+      "filename": "GSM_500hPa_GH_Vort_forecast.py",
+      "id": "GSM_500hPa_GH_Vort_forecast",
+      "model": "GSM",
+      "region": "全国",
+      "category": "中層 (500-700hPa)",
+      "title": "500hPa 高度・渦度",
+      "short_title": "500hPa 高度・渦度",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_500hpa_gh_vort_forecast.py gsm 全国 中層 (500-700hpa) 500hpa 高度・渦度"
+    },
+    {
+      "filename": "GSM_500hPa_T_700hPa_T-Td_forecast.py",
+      "id": "GSM_500hPa_T_700hPa_T-Td_forecast",
+      "model": "GSM",
+      "region": "全国",
+      "category": "中層 (500-700hPa)",
+      "title": "500hPa 気温 ＆ 700hPa 湿数 (T-Td)",
+      "short_title": "500hPa 気温 ＆ 700hPa 湿数 (T-Td)",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_500hpa_t_700hpa_t-td_forecast.py gsm 全国 中層 (500-700hpa) 500hpa 気温 ＆ 700hpa 湿数 (t-td)"
+    },
+    {
+      "filename": "GSM_850hPa_Temp_Wind_700hPa_P-VEL_forecast.py",
+      "id": "GSM_850hPa_Temp_Wind_700hPa_P-VEL_forecast",
+      "model": "GSM",
+      "region": "全国",
+      "category": "下層 (850-925hPa)",
+      "title": "850hPa 気温・風 ＆ 700hPa 上昇流 (ω)",
+      "short_title": "850hPa 気温・風 ＆ 700hPa 上昇流 (ω)",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_850hpa_temp_wind_700hpa_p-vel_forecast.py gsm 全国 下層 (850-925hpa) 850hpa 気温・風 ＆ 700hpa 上昇流 (ω)"
+    },
+    {
+      "filename": "GSM_850hPa_Theta-e_Wind_forecast.py",
+      "id": "GSM_850hPa_Theta-e_Wind_forecast",
+      "model": "GSM",
+      "region": "全国",
+      "category": "下層 (850-925hPa)",
+      "title": "850hPa 相当温位 (θe)・風",
+      "short_title": "850hPa 相当温位 (θe)・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_850hpa_theta-e_wind_forecast.py gsm 全国 下層 (850-925hpa) 850hpa 相当温位 (θe)・風"
+    },
+    {
+      "filename": "GSM_Cold_Air_Mass_Flux_NH_forecast.py",
+      "id": "GSM_Cold_Air_Mass_Flux_NH_forecast",
+      "model": "GSM",
+      "region": "北半球",
+      "category": "寒気質量フラックス",
+      "title": "[北半球] 寒気質量フラックス解析",
+      "short_title": "寒気質量フラックス解析",
+      "params": [
+        "theta"
+      ],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_cold_air_mass_flux_nh_forecast.py gsm 北半球 寒気質量フラックス 寒気質量フラックス解析"
+    },
+    {
+      "filename": "GSM_Cold_Air_Mass_Flux_forecast.py",
+      "id": "GSM_Cold_Air_Mass_Flux_forecast",
+      "model": "GSM",
+      "region": "全国",
+      "category": "寒気質量フラックス",
+      "title": "寒気質量フラックス解析",
+      "short_title": "寒気質量フラックス解析",
+      "params": [
+        "theta"
+      ],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_cold_air_mass_flux_forecast.py gsm 全国 寒気質量フラックス 寒気質量フラックス解析"
+    },
+    {
+      "filename": "GSM_Dynamic_Tropopause_PVU2.0_forecast.py",
+      "id": "GSM_Dynamic_Tropopause_PVU2.0_forecast",
+      "model": "GSM",
+      "region": "全国",
+      "category": "等温位面・圏界面",
+      "title": "動力学的圏界面 (2.0 PVU) 解析",
+      "short_title": "動力学的圏界面 (2.0 PVU) 解析",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_dynamic_tropopause_pvu2.0_forecast.py gsm 全国 等温位面・圏界面 動力学的圏界面 (2.0 pvu) 解析"
+    },
+    {
+      "filename": "GSM_Snowfall_JPCZ_KinkiChubu_forecast.py",
+      "id": "GSM_Snowfall_JPCZ_KinkiChubu_forecast",
+      "model": "GSM",
+      "region": "近畿・中部",
+      "category": "JPCZ・降雪",
+      "title": "[近畿・中部] JPCZ・降雪・地上Tw・上空寒気 2パネル解析",
+      "short_title": "JPCZ・降雪・地上Tw・上空寒気 2パネル解析",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_snowfall_jpcz_kinkichubu_forecast.py gsm 近畿・中部 jpcz・降雪 jpcz・降雪・地上tw・上空寒気 2パネル解析"
+    },
+    {
+      "filename": "GSM_Snowfall_JPCZ_forecast.py",
+      "id": "GSM_Snowfall_JPCZ_forecast",
+      "model": "GSM",
+      "region": "全国",
+      "category": "JPCZ・降雪",
+      "title": "JPCZ・降雪・地上Tw・上空寒気 2パネル解析",
+      "short_title": "JPCZ・降雪・地上Tw・上空寒気 2パネル解析",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_snowfall_jpcz_forecast.py gsm 全国 jpcz・降雪 jpcz・降雪・地上tw・上空寒気 2パネル解析"
+    },
+    {
+      "filename": "GSM_Surface_PWAT_Wind_forecast.py",
+      "id": "GSM_Surface_PWAT_Wind_forecast",
+      "model": "GSM",
+      "region": "全国",
+      "category": "地上要素",
+      "title": "可降水量 (PWAT)・地上風",
+      "short_title": "可降水量 (PWAT)・地上風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_surface_pwat_wind_forecast.py gsm 全国 地上要素 可降水量 (pwat)・地上風"
+    },
+    {
+      "filename": "GSM_Surface_Precip_Wind_forecast.py",
+      "id": "GSM_Surface_Precip_Wind_forecast",
+      "model": "GSM",
+      "region": "全国",
+      "category": "地上要素",
+      "title": "地上 降水量・風",
+      "short_title": "地上 降水量・風",
+      "params": [],
+      "valid_utc_hours": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "default_max_ft": 264,
+      "search_text": "gsm_surface_precip_wind_forecast.py gsm 全国 地上要素 地上 降水量・風"
+    }
+  ]
+}

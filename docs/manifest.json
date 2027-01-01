@@ -1,0 +1,32 @@
+{
+  "name": "JMA GPV クラウド解析 (MSM/GSM)",
+  "short_name": "GPV解析",
+  "description": "気象庁MSM・GSM数値予報GPVをクラウド実行し、MP4動画と全フレームPNGをGoogleドライブへ自動保存するスマホアプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1528",
+  "theme_color": "#0d1b36",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

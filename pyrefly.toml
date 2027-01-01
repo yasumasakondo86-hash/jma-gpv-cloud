@@ -1,0 +1,10 @@
+python-interpreter-path = "C:/Users/yasum/anaconda3/envs/jma_gpv_env/python.exe"
+site-package-path = [
+    "C:/Users/yasum/anaconda3/envs/jma_gpv_env/Lib/site-packages"
+]
+
+[errors]
+missing-attribute = false
+untyped-import = false
+implicit-import = false
+unnecessary-type-conversion = false

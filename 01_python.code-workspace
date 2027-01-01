@@ -1,0 +1,18 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"python-envs.defaultEnvManager": "ms-python.python:conda",
+		"python-envs.defaultPackageManager": "ms-python.python:conda",
+		"python.defaultInterpreterPath": "C:\\Users\\yasum\\anaconda3\\envs\\jma_gpv_env\\python.exe",
+		"python.terminal.activateEnvironment": true,
+		"pyrefly.pythonPath": "C:\\Users\\yasum\\anaconda3\\envs\\jma_gpv_env\\python.exe",
+		"python.analysis.extraPaths": [
+			"C:\\Users\\yasum\\anaconda3\\envs\\jma_gpv_env\\Lib\\site-packages",
+			"c:\\Users\\yasum\\OneDrive\\Documents\\JMA_Numerical_Prediction_GPV_Data\\01_python"
+		]
+	}
+}
