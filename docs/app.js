@@ -560,10 +560,27 @@ async function refreshRunsAndStatus() {
         showToast(ok ? "✅ クラウド解析＆Googleドライブ保存が完了しました！" : "⚠️ ジョブが終了しました");
         if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
         if ("Notification" in window && Notification.permission === "granted") {
-          new Notification("JMA GPV クラウド解析完了", {
-            body: ok ? "MP4動画と全PNG画像のGoogleドライブ保存が完了しました。" : "実行ログを確認してください。",
-            icon: "./icons/icon-192.png",
-          });
+          try {
+            if ("serviceWorker" in navigator) {
+              navigator.serviceWorker.ready
+                .then((reg) =>
+                  reg.showNotification("JMA GPV クラウド解析完了", {
+                    body: ok
+                      ? "MP4動画と全PNG画像のGoogleドライブ保存が完了しました。"
+                      : "実行ログを確認してください。",
+                    icon: "./icons/icon-192.png",
+                  })
+                )
+                .catch(() => {});
+            } else {
+              new Notification("JMA GPV クラウド解析完了", {
+                body: ok
+                  ? "MP4動画と全PNG画像のGoogleドライブ保存が完了しました。"
+                  : "実行ログを確認してください。",
+                icon: "./icons/icon-192.png",
+              });
+            }
+          } catch (_) {}
         }
       } else if (r.status !== "completed") {
         state.notifiedRuns.add(`watching_${idStr}`);
@@ -634,10 +651,15 @@ async function refreshRunsAndStatus() {
                 ? `<a href="${escapeHtml(res.drive_frames_url)}" target="_blank" rel="noopener" class="btn-secondary" style="padding:5px 9px;font-size:11.5px;">🖼️ 個別PNG (${res.frame_count || 0}枚)</a>`
                 : "";
               const stIcon = res.success ? "✅" : res.skipped ? "⏭️" : "❌";
+              const errLine =
+                !res.success && res.error
+                  ? `<div style="font-size:11px;color:#fca5a5;margin-top:3px;">${escapeHtml(res.error)}</div>`
+                  : "";
               return `
                 <div style="margin-top:7px;padding-top:7px;border-top:1px solid rgba(36,59,99,0.6);">
                   <div style="font-size:12px;font-weight:600;">${stIcon} ${escapeHtml(res.script)}</div>
                   <div style="font-size:11px;color:var(--text-secondary);">初期時刻: ${escapeHtml(res.base_time_str || "自動")} / ${res.frame_count || 0}フレーム (${res.elapsed_sec || 0}秒)</div>
+                  ${errLine}
                   <div class="drive-links-wrap">${mp4Btn}${pngBtn}</div>
                 </div>
               `;
