@@ -1,6 +1,39 @@
 {
-  "updated_at": "2027-01-01T09:50:47Z",
+  "updated_at": "2027-01-01T11:55:13Z",
   "runs": [
+    {
+      "run_id": "53134497922",
+      "started_at": "2027-01-01T11:52:30Z",
+      "finished_at": "2027-01-01T11:55:13Z",
+      "status": "success",
+      "init_arg": "",
+      "detected_base_times": [
+        "20270101060000"
+      ],
+      "total_scripts": 1,
+      "succeeded_scripts": 1,
+      "elapsed_sec": 162.6,
+      "drive_run_folder_urls": [
+        "https://drive.google.com/drive/folders/1GxLy5RWsG548lkS73F_Uit_DDsSrJkLK"
+      ],
+      "results": [
+        {
+          "script": "MSM_Snowfall_JPCZ_KinkiChubu_forecast.py",
+          "model": "MSM",
+          "success": true,
+          "skipped": false,
+          "base_time_str": "20270101060000",
+          "elapsed_sec": 144.8,
+          "frame_count": 14,
+          "has_mp4": true,
+          "drive_run_folder_url": "https://drive.google.com/drive/folders/1GxLy5RWsG548lkS73F_Uit_DDsSrJkLK",
+          "drive_script_folder_url": "https://drive.google.com/drive/folders/1sunh0dLmhDXLg14iBISC_z-3JqWShYiq",
+          "drive_mp4_url": "https://drive.google.com/file/d/1PePKNg4YTDD4xnnvNTXuROekbb5AkqFt/view?usp=drivesdk",
+          "drive_frames_url": "https://drive.google.com/drive/folders/1_AYt7bvNMUr52aozaoowfuNK9I6yWWAS",
+          "error": ""
+        }
+      ]
+    },
     {
       "run_id": "53117135925",
       "started_at": "2027-01-01T09:08:51Z",
