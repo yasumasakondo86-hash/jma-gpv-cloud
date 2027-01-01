@@ -1,0 +1,15 @@
+{
+  "run_id": "53210985911",
+  "started_at": "2027-01-01T22:42:56Z",
+  "finished_at": null,
+  "status": "in_progress",
+  "init_arg": "",
+  "rish_transport": "http_ipv4 (HTTP (Port 80 / IPv4 直結) で接続成功 (0.33秒))",
+  "current_index": 0,
+  "total_scripts": 3,
+  "current_script": "",
+  "current_message": "クラウド環境準備完了・解析を開始します...",
+  "done_frames": 0,
+  "total_frames": 0,
+  "results": []
+}
