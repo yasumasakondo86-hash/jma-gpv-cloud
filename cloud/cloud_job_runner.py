@@ -34,6 +34,7 @@ for _p in (str(ROOT_DIR), str(CLOUD_DIR)):
 
 from gdrive_uploader import GoogleDriveUploader, UploadedScriptAssets
 from github_status_reporter import GitHubStatusReporter
+from rish_transport import install_requests_rish_hook, probe_rish_transport
 
 
 def utc_now_iso() -> str:
@@ -312,6 +313,7 @@ def write_github_step_summary(final_state: dict[str, Any]) -> None:
         "## 🌦️ JMA 数値予報 GPV クラウド解析 実行結果",
         "",
         f"- **初期時刻指定**: `{final_state.get('init_arg') or '最新自動 (LATEST)'}`",
+        f"- **RISH通信モード**: `{final_state.get('rish_transport', '-')}`",
         f"- **成功 / 選択スクリプト数**: **{final_state.get('succeeded_scripts')} / {final_state.get('total_scripts')}**",
         f"- **総実行時間**: `{final_state.get('elapsed_sec')} 秒`",
         "",
@@ -375,6 +377,51 @@ def main() -> None:
             "が未設定です。解析のみ実行しアップロードはスキップします。"
         )
 
+    # 0. RISH サーバーへの到達可能な通信モードを高速自動判定 (最大約20秒・40分ハング防止)
+    transport_mode, transport_detail = probe_rish_transport()
+    if transport_mode == "unreachable":
+        elapsed_fail = round(time.time() - t_job_start, 1)
+        err_msg = (
+            "京都大学RISHサーバーが米国GitHubサーバーからの直接接続をすべて無応答遮断しています。"
+            "リポジトリ同梱の東京リージョン無料中継 (Vercel hnd1 等) の URL を RISH_PROXY_URL に設定してください。"
+            f" [詳細: {transport_detail}]"
+        )
+        print(f"❌ {err_msg}", flush=True)
+        fail_state: dict[str, Any] = {
+            "run_id": os.environ.get("GITHUB_RUN_ID", "local"),
+            "started_at": started_at,
+            "finished_at": utc_now_iso(),
+            "status": "failed",
+            "init_arg": args.init.strip(),
+            "rish_transport": "unreachable (海外IP遮断)",
+            "total_scripts": len(parse_scripts_arg(args.scripts)),
+            "succeeded_scripts": 0,
+            "elapsed_sec": elapsed_fail,
+            "detected_base_times": [],
+            "drive_run_folder_urls": [],
+            "current_message": "❌ 京大RISH海外IP遮断のため東京中継設定が必要です",
+            "results": [
+                {
+                    "script": fn,
+                    "model": "GSM" if fn.startswith("GSM_") else "MSM",
+                    "success": False,
+                    "skipped": False,
+                    "base_time_str": "-",
+                    "elapsed_sec": 0.0,
+                    "frame_count": 0,
+                    "error": err_msg,
+                }
+                for fn in (parse_scripts_arg(args.scripts) or ["RISH接続テスト"])
+            ],
+        }
+        write_github_step_summary(fail_state)
+        if reporter:
+            reporter.record_final_summary(fail_state)
+        raise SystemExit(1)
+
+    os.environ["JMA_RISH_TRANSPORT_MODE"] = transport_mode
+    install_requests_rish_hook(transport_mode)
+
     # RISH 最新配信状況を事前チェックして記録
     init_clean = re.sub(r"\D", "", args.init.strip())
     init_arg = init_clean[:10] if len(init_clean) >= 10 else ""
@@ -402,6 +449,7 @@ def main() -> None:
         "finished_at": None,
         "status": "in_progress",
         "init_arg": init_arg,
+        "rish_transport": f"{transport_mode} ({transport_detail})",
         "current_index": 0,
         "total_scripts": total_scripts,
         "current_script": "",

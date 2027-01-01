@@ -295,4 +295,19 @@ if os.environ.get("JMA_CLOUD_RUNNER") == "1":
 
                 JMAUtils.get_remote_url_info = staticmethod(_filtered_get_remote)
 
+    # ------------------------------------------------------------------
+    # RISH 通信トランスポート自動適用フック (HTTP Port 80 / TLS1.2 / IPv4 / 東京中継)
+    # ------------------------------------------------------------------
+    def _install_rish_network_hook() -> None:
+        mode = os.environ.get("JMA_RISH_TRANSPORT_MODE", "").strip()
+        if not mode:
+            return
+        try:
+            import rish_transport
+
+            rish_transport.install_requests_rish_hook(mode)
+        except Exception as exc:
+            _ORIG_PRINT(f"[sitecustomize] Warning: failed to install RISH hook: {exc}")
+
+    _install_rish_network_hook()
     _install_jma_utils_hooks()

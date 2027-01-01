@@ -47,6 +47,9 @@ on:
 permissions:
   contents: write
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
 jobs:
   analyze-and-upload:
     name: "JMA GPV 解析 & Google Drive 保存"
@@ -106,6 +109,10 @@ jobs:
           print("Cartopy cache ready.")
           PY
 
+      - name: Configure TCP MSS clamping for university SINET / RISH stability
+        run: |
+          sudo iptables -t mangle -A OUTPUT -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1200 || true
+
       - name: Run GPV Analysis & Upload MP4 + All PNG Frames to Google Drive
         working-directory: repo/01_python
         env:
@@ -115,6 +122,8 @@ jobs:
           GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
           GDRIVE_ROOT_FOLDER_NAME: ${{ vars.GDRIVE_ROOT_FOLDER_NAME || 'JMA_GPV_Output' }}
           GDRIVE_ROOT_FOLDER_ID: ${{ secrets.GDRIVE_ROOT_FOLDER_ID }}
+          RISH_PROXY_URL: ${{ secrets.RISH_PROXY_URL || vars.RISH_PROXY_URL }}
+          RISH_PROXY_TOKEN: ${{ secrets.RISH_PROXY_TOKEN }}
         run: |
           EXTRA_FLAGS=()
           if [ "${{ inputs.rish_check_only }}" = "true" ]; then

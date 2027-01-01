@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/rish.js": {
+      "runtime": "edge",
+      "regions": ["hnd1", "kix1"]
+    }
+  }
+}
