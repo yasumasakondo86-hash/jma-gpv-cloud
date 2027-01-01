@@ -1,0 +1,14 @@
+{
+  "run_id": "53117135925",
+  "started_at": "2027-01-01T09:08:51Z",
+  "finished_at": null,
+  "status": "in_progress",
+  "init_arg": "",
+  "current_index": 0,
+  "total_scripts": 1,
+  "current_script": "",
+  "current_message": "クラウド環境準備完了・解析を開始します...",
+  "done_frames": 0,
+  "total_frames": 0,
+  "results": []
+}
