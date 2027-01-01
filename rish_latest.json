@@ -1,0 +1,10 @@
+{
+  "checked_at": "2027-01-01T09:24:55Z",
+  "date_str": "2027-01-01",
+  "directory_url": "https://database.rish.kyoto-u.ac.jp/arch/jmadata/data/gpv/original/2027/01/01/",
+  "exists": false,
+  "latest_msm_init": null,
+  "latest_gsm_init": null,
+  "error": "HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Max retries exceeded with url: /arch/jmadata/data/gpv/original/ (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Read timed out. (read timeout=45)\"))",
+  "cycles": []
+}
