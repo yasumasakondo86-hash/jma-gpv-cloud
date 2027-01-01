@@ -1,1 +1,34 @@
-{"runs": []}
+{
+  "updated_at": "2027-01-01T09:50:47Z",
+  "runs": [
+    {
+      "run_id": "53117135925",
+      "started_at": "2027-01-01T09:08:51Z",
+      "finished_at": "2027-01-01T09:50:47Z",
+      "status": "failed",
+      "init_arg": "",
+      "detected_base_times": [],
+      "total_scripts": 1,
+      "succeeded_scripts": 0,
+      "elapsed_sec": 2516.0,
+      "drive_run_folder_urls": [],
+      "results": [
+        {
+          "script": "MSM_Snowfall_JPCZ_KinkiChubu_forecast.py",
+          "model": "MSM",
+          "success": false,
+          "skipped": false,
+          "base_time_str": "",
+          "elapsed_sec": 1545.0,
+          "frame_count": 0,
+          "has_mp4": false,
+          "drive_run_folder_url": null,
+          "drive_script_folder_url": null,
+          "drive_mp4_url": null,
+          "drive_frames_url": null,
+          "error": "Error getting GRIB URL: HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Max retries exceeded with url: /arch/jmadata/data/gpv/original/ (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Read timed out. (read timeout=45)\"))"
+        }
+      ]
+    }
+  ]
+}
