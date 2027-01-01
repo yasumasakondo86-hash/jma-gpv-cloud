@@ -41,6 +41,21 @@
       "drive_mp4_url": "https://drive.google.com/file/d/1vOums71qQ2Cvhco7Mj0nWsQwLQX-XXmX/view?usp=drivesdk",
       "drive_frames_url": "https://drive.google.com/drive/folders/1N3m6pSX3sZzoTc7n4s6UEYJLP8h6W-D7",
       "error": ""
+    },
+    {
+      "script": "MSM_500hPa_GH_Temp_Wind_forecast.py",
+      "model": "MSM",
+      "success": true,
+      "skipped": false,
+      "base_time_str": "20270101150000",
+      "elapsed_sec": 23.0,
+      "frame_count": 14,
+      "has_mp4": true,
+      "drive_run_folder_url": "https://drive.google.com/drive/folders/1JHZfZWDmL9YSeEd5a98Ky_lxaLFE0ofZ",
+      "drive_script_folder_url": "https://drive.google.com/drive/folders/1LCzmVeQN8oLOh4kylAayNhsZT3nsG8CB",
+      "drive_mp4_url": "https://drive.google.com/file/d/1sATph-XADkKrIoBUqN8ZdFtnJ3yreJOm/view?usp=drivesdk",
+      "drive_frames_url": "https://drive.google.com/drive/folders/1To0DotFrnOsCVlviMXGm2B8CuksOgPJW",
+      "error": ""
     }
   ]
 }
