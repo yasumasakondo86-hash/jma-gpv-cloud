@@ -8,9 +8,9 @@
   "current_index": 2,
   "total_scripts": 3,
   "current_script": "MSM_850hPa_Theta-e_Wind_forecast.py",
-  "current_message": "[2/3] MSM_850hPa_Theta-e_Wind_forecast: 3枚描画済",
-  "done_frames": 3,
-  "total_frames": 0,
+  "current_message": "[2/3] MSM_850hPa_Theta-e_Wind_forecast: 6枚描画済",
+  "done_frames": 6,
+  "total_frames": 14,
   "results": [
     {
       "script": "MSM_Snowfall_JPCZ_forecast.py",
