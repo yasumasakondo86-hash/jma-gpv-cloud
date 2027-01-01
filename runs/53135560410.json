@@ -1,14 +1,14 @@
 {
   "run_id": "53135560410",
   "started_at": "2027-01-01T12:02:47Z",
-  "finished_at": null,
-  "status": "in_progress",
+  "finished_at": "2027-01-01T12:06:33Z",
+  "status": "success",
   "init_arg": "",
   "rish_transport": "http_ipv4 (HTTP (Port 80 / IPv4 直結) で接続成功 (0.52秒))",
   "current_index": 1,
   "total_scripts": 1,
   "current_script": "MSM_Dynamic_Tropopause_PVU2.0_forecast.py",
-  "current_message": "[1/1] MSM_Dynamic_Tropopause_PVU2.0_forecast: Googleドライブへ保存中 (MP4 + 14枚のPNG)...",
+  "current_message": "完了 (1/1 成功, 226.2秒)",
   "done_frames": 0,
   "total_frames": 0,
   "results": [
@@ -27,5 +27,13 @@
       "drive_frames_url": "https://drive.google.com/drive/folders/1CJ8OYxgRcr8VGKzx1m9Dp6iHtBO6S17r",
       "error": ""
     }
+  ],
+  "succeeded_scripts": 1,
+  "elapsed_sec": 226.2,
+  "detected_base_times": [
+    "20270101060000"
+  ],
+  "drive_run_folder_urls": [
+    "https://drive.google.com/drive/folders/1GxLy5RWsG548lkS73F_Uit_DDsSrJkLK"
   ]
 }
