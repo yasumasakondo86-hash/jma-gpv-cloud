@@ -1,14 +1,14 @@
 {
   "run_id": "53210985911",
   "started_at": "2027-01-01T22:42:56Z",
-  "finished_at": null,
-  "status": "in_progress",
+  "finished_at": "2027-01-01T22:46:31Z",
+  "status": "success",
   "init_arg": "",
   "rish_transport": "http_ipv4 (HTTP (Port 80 / IPv4 直結) で接続成功 (0.33秒))",
   "current_index": 3,
   "total_scripts": 3,
   "current_script": "MSM_500hPa_GH_Temp_Wind_forecast.py",
-  "current_message": "[3/3] MSM_500hPa_GH_Temp_Wind_forecast: Googleドライブへ保存中 (MP4 + 14枚のPNG)...",
+  "current_message": "完了 (3/3 成功, 214.8秒)",
   "done_frames": 14,
   "total_frames": 14,
   "results": [
@@ -57,5 +57,13 @@
       "drive_frames_url": "https://drive.google.com/drive/folders/1To0DotFrnOsCVlviMXGm2B8CuksOgPJW",
       "error": ""
     }
+  ],
+  "succeeded_scripts": 3,
+  "elapsed_sec": 214.8,
+  "detected_base_times": [
+    "20270101150000"
+  ],
+  "drive_run_folder_urls": [
+    "https://drive.google.com/drive/folders/1JHZfZWDmL9YSeEd5a98Ky_lxaLFE0ofZ"
   ]
 }
