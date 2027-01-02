@@ -71,6 +71,21 @@
       "drive_mp4_url": "https://drive.google.com/file/d/1dtt_8erEKqECGUBkqQb5yt8uDIOxgh-R/view?usp=drivesdk",
       "drive_frames_url": "https://drive.google.com/drive/folders/1_88dtgYL4TpdgjHi-KilMt7Ct5E2RceS",
       "error": ""
+    },
+    {
+      "script": "MSM_Cold_Air_Mass_Flux_forecast.py",
+      "model": "MSM",
+      "success": true,
+      "skipped": false,
+      "base_time_str": "20270101210000",
+      "elapsed_sec": 115.2,
+      "frame_count": 14,
+      "has_mp4": true,
+      "drive_run_folder_url": "https://drive.google.com/drive/folders/17aFykMAj-PMkpAriXey7HZKH8zaPogiA",
+      "drive_script_folder_url": "https://drive.google.com/drive/folders/1YAkj94JrD0kGiUChtSOm-IfjWfLIe38J",
+      "drive_mp4_url": "https://drive.google.com/file/d/1lc4IXfj4pIwqRAVdtw2C7uZ1w95p8JTj/view?usp=drivesdk",
+      "drive_frames_url": "https://drive.google.com/drive/folders/1wYigizgjwHVXwoHDagnuCU1Kva-sLYjP",
+      "error": ""
     }
   ]
 }
