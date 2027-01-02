@@ -86,6 +86,21 @@
       "drive_mp4_url": "https://drive.google.com/file/d/1lc4IXfj4pIwqRAVdtw2C7uZ1w95p8JTj/view?usp=drivesdk",
       "drive_frames_url": "https://drive.google.com/drive/folders/1wYigizgjwHVXwoHDagnuCU1Kva-sLYjP",
       "error": ""
+    },
+    {
+      "script": "MSM_Cold_Air_Mass_Flux_KinkiChubu_forecast.py",
+      "model": "MSM",
+      "success": true,
+      "skipped": false,
+      "base_time_str": "20270101210000",
+      "elapsed_sec": 115.4,
+      "frame_count": 14,
+      "has_mp4": true,
+      "drive_run_folder_url": "https://drive.google.com/drive/folders/17aFykMAj-PMkpAriXey7HZKH8zaPogiA",
+      "drive_script_folder_url": "https://drive.google.com/drive/folders/1arBPCu2zsohKLBGgCZ6wOfQ2_P-X0T9u",
+      "drive_mp4_url": "https://drive.google.com/file/d/1-96jD7eBAaCksaRJzH48pR8dKut7aeTz/view?usp=drivesdk",
+      "drive_frames_url": "https://drive.google.com/drive/folders/1stfdRuiISwydzn6mJ2b3WT6_5U1eAcqE",
+      "error": ""
     }
   ]
 }
