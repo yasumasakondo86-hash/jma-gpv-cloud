@@ -8,9 +8,9 @@
   "current_index": 7,
   "total_scripts": 7,
   "current_script": "MSM_Snowfall_JPCZ_KinkiChubu_forecast.py",
-  "current_message": "[7/7] MSM_Snowfall_JPCZ_KinkiChubu_forecast.py: GRIB2取得・初期化中...",
-  "done_frames": 0,
-  "total_frames": 0,
+  "current_message": "[7/7] MSM_Snowfall_JPCZ_KinkiChubu_forecast: 1枚描画済",
+  "done_frames": 1,
+  "total_frames": 14,
   "results": [
     {
       "script": "MSM_Snowfall_JPCZ_forecast.py",
