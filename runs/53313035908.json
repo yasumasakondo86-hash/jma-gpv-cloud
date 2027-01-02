@@ -1,0 +1,76 @@
+{
+  "run_id": "53313035908",
+  "started_at": "2027-01-02T14:50:19Z",
+  "finished_at": "2027-01-02T14:50:44Z",
+  "status": "failed",
+  "init_arg": "",
+  "rish_transport": "unreachable (海外IP遮断)",
+  "total_scripts": 6,
+  "succeeded_scripts": 0,
+  "elapsed_sec": 25.6,
+  "detected_base_times": [],
+  "drive_run_folder_urls": [],
+  "current_message": "❌ 京大RISH海外IP遮断のため東京中継設定が必要です",
+  "results": [
+    {
+      "script": "MSM_500hPa_GH_Temp_Wind_forecast.py",
+      "model": "MSM",
+      "success": false,
+      "skipped": false,
+      "base_time_str": "-",
+      "elapsed_sec": 0.0,
+      "frame_count": 0,
+      "error": "京都大学RISHサーバーが米国GitHubサーバーからの直接接続をすべて無応答遮断しています。リポジトリ同梱の東京リージョン無料中継 (Vercel hnd1 等) の URL を RISH_PROXY_URL に設定してください。 [詳細: http_ipv4 -> ConnectionError: HTTPConnectionPool(host='database.rish.kyoto-u.ac.jp', port=80): Max retries exceeded with url: /arch/jmadata/ / tls12_ipv4 -> ConnectionError: HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Max retries exceeded with url: /arch/jmadat / https_ipv4 -> ConnectionError: HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Max retries exceeded with url: /arch/jmadat]"
+    },
+    {
+      "script": "MSM_925hPa_Theta-e_Wind_KinkiChubu_forecast.py",
+      "model": "MSM",
+      "success": false,
+      "skipped": false,
+      "base_time_str": "-",
+      "elapsed_sec": 0.0,
+      "frame_count": 0,
+      "error": "京都大学RISHサーバーが米国GitHubサーバーからの直接接続をすべて無応答遮断しています。リポジトリ同梱の東京リージョン無料中継 (Vercel hnd1 等) の URL を RISH_PROXY_URL に設定してください。 [詳細: http_ipv4 -> ConnectionError: HTTPConnectionPool(host='database.rish.kyoto-u.ac.jp', port=80): Max retries exceeded with url: /arch/jmadata/ / tls12_ipv4 -> ConnectionError: HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Max retries exceeded with url: /arch/jmadat / https_ipv4 -> ConnectionError: HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Max retries exceeded with url: /arch/jmadat]"
+    },
+    {
+      "script": "MSM_Cold_Air_Mass_Flux_KinkiChubu_forecast.py",
+      "model": "MSM",
+      "success": false,
+      "skipped": false,
+      "base_time_str": "-",
+      "elapsed_sec": 0.0,
+      "frame_count": 0,
+      "error": "京都大学RISHサーバーが米国GitHubサーバーからの直接接続をすべて無応答遮断しています。リポジトリ同梱の東京リージョン無料中継 (Vercel hnd1 等) の URL を RISH_PROXY_URL に設定してください。 [詳細: http_ipv4 -> ConnectionError: HTTPConnectionPool(host='database.rish.kyoto-u.ac.jp', port=80): Max retries exceeded with url: /arch/jmadata/ / tls12_ipv4 -> ConnectionError: HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Max retries exceeded with url: /arch/jmadat / https_ipv4 -> ConnectionError: HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Max retries exceeded with url: /arch/jmadat]"
+    },
+    {
+      "script": "MSM_500hPa_GH_Vort_forecast.py",
+      "model": "MSM",
+      "success": false,
+      "skipped": false,
+      "base_time_str": "-",
+      "elapsed_sec": 0.0,
+      "frame_count": 0,
+      "error": "京都大学RISHサーバーが米国GitHubサーバーからの直接接続をすべて無応答遮断しています。リポジトリ同梱の東京リージョン無料中継 (Vercel hnd1 等) の URL を RISH_PROXY_URL に設定してください。 [詳細: http_ipv4 -> ConnectionError: HTTPConnectionPool(host='database.rish.kyoto-u.ac.jp', port=80): Max retries exceeded with url: /arch/jmadata/ / tls12_ipv4 -> ConnectionError: HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Max retries exceeded with url: /arch/jmadat / https_ipv4 -> ConnectionError: HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Max retries exceeded with url: /arch/jmadat]"
+    },
+    {
+      "script": "MSM_Dynamic_Tropopause_PVU2.0_forecast.py",
+      "model": "MSM",
+      "success": false,
+      "skipped": false,
+      "base_time_str": "-",
+      "elapsed_sec": 0.0,
+      "frame_count": 0,
+      "error": "京都大学RISHサーバーが米国GitHubサーバーからの直接接続をすべて無応答遮断しています。リポジトリ同梱の東京リージョン無料中継 (Vercel hnd1 等) の URL を RISH_PROXY_URL に設定してください。 [詳細: http_ipv4 -> ConnectionError: HTTPConnectionPool(host='database.rish.kyoto-u.ac.jp', port=80): Max retries exceeded with url: /arch/jmadata/ / tls12_ipv4 -> ConnectionError: HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Max retries exceeded with url: /arch/jmadat / https_ipv4 -> ConnectionError: HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Max retries exceeded with url: /arch/jmadat]"
+    },
+    {
+      "script": "MSM_Snowfall_JPCZ_KinkiChubu_forecast.py",
+      "model": "MSM",
+      "success": false,
+      "skipped": false,
+      "base_time_str": "-",
+      "elapsed_sec": 0.0,
+      "frame_count": 0,
+      "error": "京都大学RISHサーバーが米国GitHubサーバーからの直接接続をすべて無応答遮断しています。リポジトリ同梱の東京リージョン無料中継 (Vercel hnd1 等) の URL を RISH_PROXY_URL に設定してください。 [詳細: http_ipv4 -> ConnectionError: HTTPConnectionPool(host='database.rish.kyoto-u.ac.jp', port=80): Max retries exceeded with url: /arch/jmadata/ / tls12_ipv4 -> ConnectionError: HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Max retries exceeded with url: /arch/jmadat / https_ipv4 -> ConnectionError: HTTPSConnectionPool(host='database.rish.kyoto-u.ac.jp', port=443): Max retries exceeded with url: /arch/jmadat]"
+    }
+  ]
+}
