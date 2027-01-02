@@ -1,6 +1,129 @@
 {
-  "updated_at": "2027-01-01T22:46:31Z",
+  "updated_at": "2027-01-02T02:44:59Z",
   "runs": [
+    {
+      "run_id": "53236551951",
+      "started_at": "2027-01-02T02:35:41Z",
+      "finished_at": "2027-01-02T02:44:59Z",
+      "status": "success",
+      "init_arg": "",
+      "detected_base_times": [
+        "20270101210000"
+      ],
+      "total_scripts": 7,
+      "succeeded_scripts": 7,
+      "elapsed_sec": 558.0,
+      "drive_run_folder_urls": [
+        "https://drive.google.com/drive/folders/17aFykMAj-PMkpAriXey7HZKH8zaPogiA"
+      ],
+      "results": [
+        {
+          "script": "MSM_Snowfall_JPCZ_forecast.py",
+          "model": "MSM",
+          "success": true,
+          "skipped": false,
+          "base_time_str": "20270101210000",
+          "elapsed_sec": 88.3,
+          "frame_count": 14,
+          "has_mp4": true,
+          "drive_run_folder_url": "https://drive.google.com/drive/folders/17aFykMAj-PMkpAriXey7HZKH8zaPogiA",
+          "drive_script_folder_url": "https://drive.google.com/drive/folders/1e-Wi6uVjqbIktsTunHnD4ZGGT7SEOiG1",
+          "drive_mp4_url": "https://drive.google.com/file/d/1RYBDC-DTEb0OuVGkqj_jA-wKZT87hwIX/view?usp=drivesdk",
+          "drive_frames_url": "https://drive.google.com/drive/folders/1iB9B3PtLPuMyVan6wY1RqrUuXNg1hCO5",
+          "error": ""
+        },
+        {
+          "script": "MSM_850hPa_Theta-e_Wind_forecast.py",
+          "model": "MSM",
+          "success": true,
+          "skipped": false,
+          "base_time_str": "20270101210000",
+          "elapsed_sec": 34.4,
+          "frame_count": 14,
+          "has_mp4": true,
+          "drive_run_folder_url": "https://drive.google.com/drive/folders/17aFykMAj-PMkpAriXey7HZKH8zaPogiA",
+          "drive_script_folder_url": "https://drive.google.com/drive/folders/1ZGxJJ5E-3HVeTCJGunz7Linlcl_fKOTO",
+          "drive_mp4_url": "https://drive.google.com/file/d/181j9jBEeEklTi1M-U4wMfLrxp6-97faH/view?usp=drivesdk",
+          "drive_frames_url": "https://drive.google.com/drive/folders/1xjwh5byQsh3FED3Bpi6HaOeIy7JfO97Z",
+          "error": ""
+        },
+        {
+          "script": "MSM_500hPa_GH_Temp_Wind_forecast.py",
+          "model": "MSM",
+          "success": true,
+          "skipped": false,
+          "base_time_str": "20270101210000",
+          "elapsed_sec": 17.4,
+          "frame_count": 14,
+          "has_mp4": true,
+          "drive_run_folder_url": "https://drive.google.com/drive/folders/17aFykMAj-PMkpAriXey7HZKH8zaPogiA",
+          "drive_script_folder_url": "https://drive.google.com/drive/folders/1T4JWQ7fYcTrISufKnvyoCR3cwPAPl0xQ",
+          "drive_mp4_url": "https://drive.google.com/file/d/1bfAQMnfyhVcx1-711b7Y6wY7F4DA98-R/view?usp=drivesdk",
+          "drive_frames_url": "https://drive.google.com/drive/folders/1R46frb2Op-iojBNerT42YLuuwdJ2FsX7",
+          "error": ""
+        },
+        {
+          "script": "MSM_925hPa_Theta-e_Wind_forecast.py",
+          "model": "MSM",
+          "success": true,
+          "skipped": false,
+          "base_time_str": "20270101210000",
+          "elapsed_sec": 32.8,
+          "frame_count": 14,
+          "has_mp4": true,
+          "drive_run_folder_url": "https://drive.google.com/drive/folders/17aFykMAj-PMkpAriXey7HZKH8zaPogiA",
+          "drive_script_folder_url": "https://drive.google.com/drive/folders/1ESzXMOFQbKdteG-PJZekNM0hOHXiZ4MZ",
+          "drive_mp4_url": "https://drive.google.com/file/d/1dtt_8erEKqECGUBkqQb5yt8uDIOxgh-R/view?usp=drivesdk",
+          "drive_frames_url": "https://drive.google.com/drive/folders/1_88dtgYL4TpdgjHi-KilMt7Ct5E2RceS",
+          "error": ""
+        },
+        {
+          "script": "MSM_Cold_Air_Mass_Flux_forecast.py",
+          "model": "MSM",
+          "success": true,
+          "skipped": false,
+          "base_time_str": "20270101210000",
+          "elapsed_sec": 115.2,
+          "frame_count": 14,
+          "has_mp4": true,
+          "drive_run_folder_url": "https://drive.google.com/drive/folders/17aFykMAj-PMkpAriXey7HZKH8zaPogiA",
+          "drive_script_folder_url": "https://drive.google.com/drive/folders/1YAkj94JrD0kGiUChtSOm-IfjWfLIe38J",
+          "drive_mp4_url": "https://drive.google.com/file/d/1lc4IXfj4pIwqRAVdtw2C7uZ1w95p8JTj/view?usp=drivesdk",
+          "drive_frames_url": "https://drive.google.com/drive/folders/1wYigizgjwHVXwoHDagnuCU1Kva-sLYjP",
+          "error": ""
+        },
+        {
+          "script": "MSM_Cold_Air_Mass_Flux_KinkiChubu_forecast.py",
+          "model": "MSM",
+          "success": true,
+          "skipped": false,
+          "base_time_str": "20270101210000",
+          "elapsed_sec": 115.4,
+          "frame_count": 14,
+          "has_mp4": true,
+          "drive_run_folder_url": "https://drive.google.com/drive/folders/17aFykMAj-PMkpAriXey7HZKH8zaPogiA",
+          "drive_script_folder_url": "https://drive.google.com/drive/folders/1arBPCu2zsohKLBGgCZ6wOfQ2_P-X0T9u",
+          "drive_mp4_url": "https://drive.google.com/file/d/1-96jD7eBAaCksaRJzH48pR8dKut7aeTz/view?usp=drivesdk",
+          "drive_frames_url": "https://drive.google.com/drive/folders/1stfdRuiISwydzn6mJ2b3WT6_5U1eAcqE",
+          "error": ""
+        },
+        {
+          "script": "MSM_Snowfall_JPCZ_KinkiChubu_forecast.py",
+          "model": "MSM",
+          "success": true,
+          "skipped": false,
+          "base_time_str": "20270101210000",
+          "elapsed_sec": 72.8,
+          "frame_count": 14,
+          "has_mp4": true,
+          "drive_run_folder_url": "https://drive.google.com/drive/folders/17aFykMAj-PMkpAriXey7HZKH8zaPogiA",
+          "drive_script_folder_url": "https://drive.google.com/drive/folders/1ncwCAZlLUimC3N-CqcyFkbWnDBePmP-A",
+          "drive_mp4_url": "https://drive.google.com/file/d/1otj_5qnJHOabAUcIBW60EdYYCpbjpTvR/view?usp=drivesdk",
+          "drive_frames_url": "https://drive.google.com/drive/folders/1YOlZNsudkxw4F6yOcFyGVzgN11puHCLU",
+          "error": ""
+        }
+      ]
+    },
     {
       "run_id": "53210985911",
       "started_at": "2027-01-01T22:42:56Z",
