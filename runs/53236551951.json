@@ -11,5 +11,21 @@
   "current_message": "[1/7] MSM_Snowfall_JPCZ_forecast: Googleドライブへ保存中 (MP4 + 14枚のPNG)...",
   "done_frames": 14,
   "total_frames": 14,
-  "results": []
+  "results": [
+    {
+      "script": "MSM_Snowfall_JPCZ_forecast.py",
+      "model": "MSM",
+      "success": true,
+      "skipped": false,
+      "base_time_str": "20270101210000",
+      "elapsed_sec": 88.3,
+      "frame_count": 14,
+      "has_mp4": true,
+      "drive_run_folder_url": "https://drive.google.com/drive/folders/17aFykMAj-PMkpAriXey7HZKH8zaPogiA",
+      "drive_script_folder_url": "https://drive.google.com/drive/folders/1e-Wi6uVjqbIktsTunHnD4ZGGT7SEOiG1",
+      "drive_mp4_url": "https://drive.google.com/file/d/1RYBDC-DTEb0OuVGkqj_jA-wKZT87hwIX/view?usp=drivesdk",
+      "drive_frames_url": "https://drive.google.com/drive/folders/1iB9B3PtLPuMyVan6wY1RqrUuXNg1hCO5",
+      "error": ""
+    }
+  ]
 }
