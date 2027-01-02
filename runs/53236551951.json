@@ -5,10 +5,10 @@
   "status": "in_progress",
   "init_arg": "",
   "rish_transport": "http_ipv4 (HTTP (Port 80 / IPv4 直結) で接続成功 (0.70秒))",
-  "current_index": 6,
+  "current_index": 7,
   "total_scripts": 7,
-  "current_script": "MSM_Cold_Air_Mass_Flux_KinkiChubu_forecast.py",
-  "current_message": "[6/7] MSM_Cold_Air_Mass_Flux_KinkiChubu_forecast: Googleドライブへ保存中 (MP4 + 14枚のPNG)...",
+  "current_script": "MSM_Snowfall_JPCZ_KinkiChubu_forecast.py",
+  "current_message": "[7/7] MSM_Snowfall_JPCZ_KinkiChubu_forecast.py: GRIB2取得・初期化中...",
   "done_frames": 0,
   "total_frames": 0,
   "results": [
