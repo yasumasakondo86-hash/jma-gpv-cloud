@@ -8,9 +8,9 @@
   "current_index": 3,
   "total_scripts": 7,
   "current_script": "MSM_500hPa_GH_Temp_Wind_forecast.py",
-  "current_message": "[3/7] MSM_500hPa_GH_Temp_Wind_forecast.py: GRIB2取得・初期化中...",
-  "done_frames": 0,
-  "total_frames": 0,
+  "current_message": "[3/7] MSM_500hPa_GH_Temp_Wind_forecast: 2枚描画済",
+  "done_frames": 2,
+  "total_frames": 14,
   "results": [
     {
       "script": "MSM_Snowfall_JPCZ_forecast.py",
