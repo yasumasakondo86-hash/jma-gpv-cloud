@@ -8,8 +8,8 @@
   "current_index": 1,
   "total_scripts": 7,
   "current_script": "MSM_Snowfall_JPCZ_forecast.py",
-  "current_message": "[1/7] MSM_Snowfall_JPCZ_forecast: 全14フレーム描画開始",
-  "done_frames": 0,
+  "current_message": "[1/7] MSM_Snowfall_JPCZ_forecast: 1枚描画済",
+  "done_frames": 1,
   "total_frames": 14,
   "results": []
 }
